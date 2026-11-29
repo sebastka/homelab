@@ -8,4 +8,4 @@ images:
   - {name: busybox,        newName: docker.io/library/busybox, newTag: 1.38.0-glibc,    digest: sha256:99813cb178ace2cd9c6c53ee3bddef5d2f5708aa438335111d7a9e3c5e1aaebe}
   - {name: mariadb,        newName: dhi.io/mariadb,            newTag: 13.2.1-debian13, digest: sha256:2ffb66405f59667e12b2d664f9f7bab9fd4e5b8c79b9c2cf6671884587b3a59a}
   - {name: postgres,       newName: dhi.io/postgres,           newTag: 18.7-alpine3.24, digest: sha256:4c3180aab303a6a680c88c2a87517c1aac4cbac32cf6c2713bd4bd994e1887e2}
-  - {name: valkey,         newName: dhi.io/valkey,             newTag: 9.2.1-debian13,  digest: sha256:e4161272fdd7d911172b0569c527e94453cbaa614d4ab4f432bc60e8b9743995}
+  - {name: valkey,         newName: dhi.io/valkey,             newTag: 9.2.1-debian13,  digest: sha256:591c4733d2b0d79922327cdfdbe6769922ce9ac5d89cc5b768835824a90a1968}
