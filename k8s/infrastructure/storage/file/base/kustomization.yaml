@@ -8,7 +8,6 @@ resources:
   - StorageClass.yaml
   - PersistentVolume.yaml
   - DataVolume.yaml
-  - DataVolume.file-root.yaml
   - Job.disk-owner.yaml
   - VirtualMachine.yaml
   - Service.yaml
