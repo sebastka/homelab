@@ -1,0 +1,9 @@
+---
+# Static volumes local to a node (PersistentVolume.yaml): no provisioner, bound to the claim the volume names.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: local-static
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Retain

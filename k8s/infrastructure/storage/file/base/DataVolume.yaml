@@ -1,10 +1,11 @@
 ---
-# The root disk: the NixOS KubeVirt image of hosts/file, uploaded once (virtctl image-upload, see the host's
-# default.nix); NixOS upgrades itself from there. Never pruned or deleted by Argo.
+# The system disk: the image of hosts/file (nixos repo: disko's, with /persist's initial state), uploaded once
+# (virtctl image-upload, see the host's default.nix); NixOS upgrades itself from there. On hera's own NVMe
+# (PersistentVolume.yaml). Never pruned or deleted by Argo.
 apiVersion: cdi.kubevirt.io/v1beta1
 kind: DataVolume
 metadata:
-  name: file-root
+  name: file-system
   namespace: file
   annotations:
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
@@ -14,6 +15,7 @@ spec:
   storage:
     accessModes: [ReadWriteOnce]
     volumeMode: Filesystem
-    storageClassName: longhorn-encrypted
+    storageClassName: local-static
+    volumeName: file-system  # PersistentVolume.yaml, bound at once (not waiting for a consumer)
     resources:
       requests: {storage: 16Gi}

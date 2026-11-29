@@ -1,0 +1,22 @@
+---
+# The system disk's volume: a directory on hera's NVMe, /var/mnt/file-root (a Talos user volume, talos:
+# node/hera.home.karlsen.fr/02-volumes.yaml), without Longhorn: hostPath, which the container runtime mounts as it is
+# (Talos' kubelet only sees /var/mnt read-only, so a `local` volume, which it would bind-mount itself, can't be used).
+# Reserved for the DataVolume's claim. Its size isn't enforced: it sizes CDI's disk image (disk.img in it).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: file-system
+spec:
+  capacity: {storage: 16Gi}
+  accessModes: [ReadWriteOnce]
+  volumeMode: Filesystem
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-static
+  claimRef: {namespace: file, name: file-system}
+  hostPath: {path: /var/mnt/file-root, type: Directory}
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - {key: kubernetes.io/hostname, operator: In, values: [hera]}

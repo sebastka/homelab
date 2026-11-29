@@ -5,7 +5,10 @@ namespace: file
 
 resources:
   - Namespace.yaml
+  - StorageClass.yaml
+  - PersistentVolume.yaml
   - DataVolume.yaml
+  - DataVolume.file-root.yaml
   - VirtualMachine.yaml
   - Service.yaml
   - CiliumNetworkPolicy.yaml
