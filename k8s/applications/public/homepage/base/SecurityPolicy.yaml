@@ -49,3 +49,14 @@ spec:
   targetRefs:
     - {group: gateway.networking.k8s.io, kind: HTTPRoute, name: discovery}
   authorization: {defaultAction: Allow}
+---
+# karlsen.fr's /.well-known (HTTPRoute.discovery.yaml): outside the bouncer, as the discovery route
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: allow-all-http-karlsen-fr-well-known
+  namespace: homepage
+spec:
+  targetRefs:
+    - {group: gateway.networking.k8s.io, kind: HTTPRoute, name: karlsen-fr-well-known}
+  authorization: {defaultAction: Allow}
