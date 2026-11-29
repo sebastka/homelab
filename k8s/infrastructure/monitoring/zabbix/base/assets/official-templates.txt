@@ -1,8 +1,14 @@
-# Zabbix's official templates kept in line with the server's version: the Job (assets/template-sync.sh) imports each
-# from Zabbix's repository, at the tag of the running server's version (https://github.com/zabbix/zabbix, under
-# templates/), after every Argo CD sync. A Zabbix upgrade therefore upgrades them too. One path per line, under
-# templates/; a file may hold several templates (all imported). List the ones linked in template-links.json.
-app/systemd/template_app_systemd.yaml
+# Zabbix's official templates kept up to date: the Job (assets/template-sync.sh) imports each from Zabbix's repository
+# (https://github.com/zabbix/zabbix, under templates/) after every Argo CD sync. One per line: "<path under templates/>"
+# or "<path> <tag>"; a file may hold several templates (all imported). List the ones linked in template-links.json.
+#
+# Without a tag: the running server's version (apiinfo.version), so a Zabbix upgrade upgrades them too. Agent templates
+# instead follow the agents' version (nixos repo: modules/nixos/server/zabbix-agent.nix): a newer one uses keys the
+# agents don't know yet (8.0's Linux template with 7.4 agents: its filesystem discovery failed, and its items were
+# deleted, 2026-11-29). Bump their tag with the agents.
 app/zabbix_server/template_app_zabbix_server.yaml
-os/linux_active/template_os_linux_active.yaml
-server/smart_agent2_active/template_module_smart_agent2_active.yaml
+
+# Agent 2, 7.4 (pkgs-unstable.zabbix74.agent2)
+app/systemd/template_app_systemd.yaml 7.4.16
+os/linux_active/template_os_linux_active.yaml 7.4.16
+server/smart_agent2_active/template_module_smart_agent2_active.yaml 7.4.16

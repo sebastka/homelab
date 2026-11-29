@@ -2,7 +2,7 @@
 # Brings Zabbix's templates in line with Git (Job.template-sync.yaml, after every Argo CD sync):
 #
 # 0. Imports the official templates /official/official-templates.txt lists (paths under templates/ in Zabbix's
-#    repository), from the tag of the server's version (apiinfo.version): they follow Zabbix's upgrades. Same rules as
+#    repository), from the tag given on their line, else the server's version (apiinfo.version). Same rules as
 #    ours: what the new version no longer has is deleted, history included.
 # 1. Imports every /templates/*.yaml (configuration.import): created or updated, and within each template, what Git
 #    no longer has (items, triggers, graphs, discovery rules, web scenarios, dashboards, value maps) is deleted.
@@ -56,11 +56,12 @@ import() {
 
 # 0. Official templates, at the server's version
 version="$(call apiinfo.version '[]' | jq -r '.')"
-while IFS= read -r path; do
+while read -r path tag; do
     case "$path" in '#'* | '') continue ;; esac
-    curl -sSf --max-time 120 -o "$WORK/official.yaml" "https://raw.githubusercontent.com/zabbix/zabbix/$version/templates/$path"
+    tag="${tag:-$version}"
+    curl -sSf --max-time 120 -o "$WORK/official.yaml" "https://raw.githubusercontent.com/zabbix/zabbix/$tag/templates/$path"
     names="$(import "$WORK/official.yaml")"
-    printf 'imported %s (Zabbix %s): %s\n' "$path" "$version" "$(printf '%s' "$names" | tr '\n' ',')"
+    printf 'imported %s (Zabbix %s): %s\n' "$path" "$tag" "$(printf '%s' "$names" | tr '\n' ',')"
 done < /official/official-templates.txt
 
 # 1. Ours
