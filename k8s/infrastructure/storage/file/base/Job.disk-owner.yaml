@@ -32,8 +32,11 @@ spec:
           command: [sh, -euc]
           args:
             - |
-              chmod 0770 /data  # As root, while it still owns it (no CAP_FOWNER afterwards)
-              chown 107:107 /data
+              # Only while root owns it: chmod needs the owner (no CAP_FOWNER), so first, then chown
+              if [ "$(stat -c %u:%g /data)" != 107:107 ]; then
+                chmod 0770 /data
+                chown 107:107 /data
+              fi
               ls -ldn /data
           securityContext:
             allowPrivilegeEscalation: false
