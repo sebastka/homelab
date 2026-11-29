@@ -1,6 +1,7 @@
 # The system disk's directory (PersistentVolume.yaml: a Talos user volume, created root-owned, 0755, with no setting
 # for its owner) handed to UID 107: CDI's upload server and KubeVirt's QEMU, which write disk.img there. hostPath, so
-# neither fsGroup nor CDI can do it. A PostSync hook: on each sync, a no-op once done.
+# neither fsGroup nor CDI can do it. A Sync hook: on each sync, a no-op once done. Not PostSync, which waits for every
+# resource to be healthy, the DataVolume included: never before its upload, which needs this first.
 ---
 apiVersion: batch/v1
 kind: Job
@@ -8,7 +9,7 @@ metadata:
   name: file-disk-owner
   namespace: file
   annotations:
-    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook: Sync
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation  # Replace the previous run rather than keeping one Job per sync
 spec:
   backoffLimit: 4
