@@ -3,7 +3,8 @@
 #
 # 0. Imports the official templates /official/official-templates.txt lists (paths under templates/ in Zabbix's
 #    repository), from the tag given on their line, else the server's version (apiinfo.version). Same rules as
-#    ours: what the new version no longer has is deleted, history included.
+#    ours: what the new version no longer has is deleted, history included. Then applies our adjustments to them
+#    (/official/official-overrides.json: macros, disabled items, trigger prototypes no longer discovered).
 # 1. Imports every /templates/*.yaml (configuration.import): created or updated, and within each template, what Git
 #    no longer has (items, triggers, graphs, discovery rules, web scenarios, dashboards, value maps) is deleted.
 # 2. Deletes our templates no longer in Git: only those tagged managed-by=homelab (each template here carries the tag).
@@ -63,6 +64,48 @@ while read -r path tag; do
     names="$(import "$WORK/official.yaml")"
     printf 'imported %s (Zabbix %s): %s\n' "$path" "$tag" "$(printf '%s' "$names" | tr '\n' ',')"
 done < /official/official-templates.txt
+
+# 0b. Our adjustments to them (/official/official-overrides.json), applied again after each import (which may reset
+#     them, so they're logged at every sync): {"<template>": {"macros": {"<macro>": "<value>"}, "disabledItems": ["<key>"],
+#     "undiscoveredTriggerPrototypes": ["<name>"]}}. A name or key it can't find fails the Job.
+jq -r 'keys[]' /official/official-overrides.json | while IFS= read -r name; do
+    o="$(jq -c --arg n "$name" '.[$n]' /official/official-overrides.json)"
+    t="$(call template.get "$(jq -cn --arg n "$name" '{output: ["templateid"], filter: {host: [$n]}, selectMacros: ["hostmacroid", "macro", "value"]}')" | jq -c '.[0]')"
+    [ "$t" != null ] || { printf '%s: template not found\n' "$name" >&2; exit 1; }
+    tid="$(printf '%s' "$t" | jq -r '.templateid')"
+    printf '%s' "$o" | jq -r '.macros // {} | keys[]' | while IFS= read -r macro; do
+        value="$(printf '%s' "$o" | jq -r --arg m "$macro" '.macros[$m]')"
+        current="$(printf '%s' "$t" | jq -c --arg m "$macro" '.macros[] | select(.macro == $m)')"
+        if [ -z "$current" ]; then
+            call usermacro.create "$(jq -cn --arg h "$tid" --arg m "$macro" --arg v "$value" '{hostid: $h, macro: $m, value: $v}')" > /dev/null
+        elif [ "$(printf '%s' "$current" | jq -r '.value')" != "$value" ]; then
+            call usermacro.update "$(printf '%s' "$current" | jq -c --arg v "$value" '{hostmacroid, value: $v}')" > /dev/null
+        else
+            continue
+        fi
+        printf '%s: %s set to %s\n' "$name" "$macro" "$value"
+    done
+    keys="$(printf '%s' "$o" | jq -c '.disabledItems // []')"
+    if [ "$keys" != '[]' ]; then
+        items="$(call item.get "$(jq -cn --arg t "$tid" --argjson k "$keys" '{output: ["itemid", "key_", "status"], templateids: [$t], filter: {key_: $k}}')")"
+        missing="$(jq -cn --argjson k "$keys" --argjson f "$items" '$k - ($f | map(.key_))')"
+        [ "$missing" = '[]' ] || { printf '%s: items not found: %s\n' "$name" "$missing" >&2; exit 1; }
+        printf '%s' "$items" | jq -c '.[] | select(.status != "1")' | while IFS= read -r item; do
+            call item.update "$(printf '%s' "$item" | jq -c '{itemid, status: 1}')" > /dev/null
+            printf '%s: item %s disabled\n' "$name" "$(printf '%s' "$item" | jq -r '.key_')"
+        done
+    fi
+    names="$(printf '%s' "$o" | jq -c '.undiscoveredTriggerPrototypes // []')"
+    if [ "$names" != '[]' ]; then
+        prototypes="$(call triggerprototype.get "$(jq -cn --arg t "$tid" --argjson n "$names" '{output: ["triggerid", "description", "discover"], templateids: [$t], filter: {description: $n}}')")"
+        missing="$(jq -cn --argjson n "$names" --argjson f "$prototypes" '$n - ($f | map(.description))')"
+        [ "$missing" = '[]' ] || { printf '%s: trigger prototypes not found: %s\n' "$name" "$missing" >&2; exit 1; }
+        printf '%s' "$prototypes" | jq -c '.[] | select(.discover != "1")' | while IFS= read -r prototype; do
+            call triggerprototype.update "$(printf '%s' "$prototype" | jq -c '{triggerid, discover: 1}')" > /dev/null
+            printf '%s: trigger prototype "%s" no longer discovered\n' "$name" "$(printf '%s' "$prototype" | jq -r '.description')"
+        done
+    fi
+done
 
 # 1. Ours
 : > "$WORK/managed"

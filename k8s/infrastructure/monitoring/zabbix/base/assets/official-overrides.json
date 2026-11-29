@@ -1,0 +1,12 @@
+{
+  "Linux by Zabbix agent active": {
+    "disabledItems": ["system.sw.packages.get"]
+  },
+  "SMART by Zabbix agent 2 active": {
+    "macros": {"{$SMART.TEMPERATURE.MAX.WARN}": "65", "{$SMART.TEMPERATURE.MAX.CRIT}": "75"}
+  },
+  "Systemd by Zabbix agent 2": {
+    "macros": {"{$SYSTEMD.NAME.SERVICE.NOT_MATCHES}": "^systemd-tmpfiles-resetup\\.service$"},
+    "undiscoveredTriggerPrototypes": ["Systemd: {#UNIT.NAME} has been restarted"]
+  }
+}
