@@ -13,3 +13,12 @@ name: EPHEMERAL
 provisioning:
   maxSize: 128GiB
   grow: false
+---
+# The file VM's system disk (k8s/infrastructure/storage/file: its PersistentVolume): a directory on EPHEMERAL,
+# /var/mnt/file-root, so the VM's disk image sits on this NVMe without Longhorn in between. EPHEMERAL's encryption
+# covers it. Wiped with EPHEMERAL (talosctl reset): the VM is then reinstalled (nixos repo: hosts/file).
+# - https://docs.siderolabs.com/talos/v1.14/reference/configuration/block/uservolumeconfig
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: file-root
+volumeType: directory
