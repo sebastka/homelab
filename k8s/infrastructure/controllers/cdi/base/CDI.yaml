@@ -8,6 +8,7 @@ spec:
   config:
     featureGates:
       - HonorWaitForFirstConsumer
+    scratchSpaceStorageClass: longhorn-encrypted  # Where uploads and imports are unpacked: without it, a DataVolume's own class, which a static one (local-static: storage/file) can't provide. Encrypted: it holds the uploaded image (file's: its secrets in /persist).
   imagePullPolicy: IfNotPresent
   infra:
     nodeSelector:
