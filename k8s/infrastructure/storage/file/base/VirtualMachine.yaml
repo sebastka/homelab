@@ -1,6 +1,6 @@
 ---
 # The NFS server (NixOS: github.com/sebastka/nixos, hosts/file), replacing file01 (Proxmox VM on hera).
-# Its root disk is a separate resource (DataVolume.yaml), so deleting or recreating the VM never takes it with it.
+# Its system disk is a separate resource (DataVolume.yaml), so deleting or recreating the VM never takes it with it.
 # Its data is hera's Samsung 9100 PRO itself, passed through: the VM only ever runs on hera.
 apiVersion: kubevirt.io/v1
 kind: VirtualMachine
@@ -27,6 +27,7 @@ spec:
         cpu: {cores: 4}
         memory: {guest: 4Gi}
         machine: {type: q35}
+        firmware: {bootloader: {efi: {secureBoot: false}}}  # UEFI (systemd-boot, from the ESP's fallback path: no persistent EFI variables), without Secure Boot
         devices:
           disks:
             - {name: root, bootOrder: 1, disk: {bus: virtio}}
@@ -45,4 +46,4 @@ spec:
       networks:
         - {name: default, pod: {}}
       volumes:
-        - {name: root, dataVolume: {name: file-root}}
+        - {name: root, dataVolume: {name: file-system}}
