@@ -1,0 +1,47 @@
+# The system disk's directory (PersistentVolume.yaml: a Talos user volume, created root-owned, 0755, with no setting
+# for its owner) handed to UID 107: CDI's upload server and KubeVirt's QEMU, which write disk.img there. hostPath, so
+# neither fsGroup nor CDI can do it. A PostSync hook: on each sync, a no-op once done.
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: file-disk-owner
+  namespace: file
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation  # Replace the previous run rather than keeping one Job per sync
+spec:
+  backoffLimit: 4
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: file
+        app.kubernetes.io/component: disk-owner
+        app.kubernetes.io/part-of: file
+        app.kubernetes.io/managed-by: kustomize
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 0  # chown: root, with CAP_CHOWN alone
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: chown
+          image: docker.io/library/busybox:1.38.0-musl@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6
+          command: [sh, -euc]
+          args:
+            - |
+              chmod 0770 /data  # As root, while it still owns it (no CAP_FOWNER afterwards)
+              chown 107:107 /data
+              ls -ldn /data
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL], add: [CHOWN]}
+          resources:
+            requests: {memory: 16Mi}
+            limits: {memory: 32Mi}
+          volumeMounts:
+            - {name: disk, mountPath: /data}
+      volumes:
+        - {name: disk, persistentVolumeClaim: {claimName: file-system}}  # The DataVolume's claim (on hera, by the volume's node affinity): read-write once per node, so alongside CDI's upload server or the VM
