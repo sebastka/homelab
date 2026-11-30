@@ -1,5 +1,6 @@
 {
   "Linux by Zabbix agent active": {
+    "macros": {"{$VFS.FS.FSNAME.NOT_MATCHES}": "^(/dev|/sys|/run|/proc|.+/shm$|/nix/store$|/etc/|/var/|/mnt/nfs/)"},
     "disabledItems": ["system.sw.packages.get"]
   },
   "SMART by Zabbix agent 2 active": {
