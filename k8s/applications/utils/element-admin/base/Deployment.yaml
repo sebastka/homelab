@@ -38,7 +38,7 @@ spec:
       containers:
         - name: element-admin
           # Dockerfile: https://github.com/sebastka/containers/blob/main/apps/element-admin/Dockerfile
-          image: ghcr.io/sebastka/element-admin:2026.12.1@sha256:40b4548725a123ff88c36d4b2e50a0c8d92898998890f0259c8f6a0dacc1cb9a
+          image: ghcr.io/sebastka/element-admin:2026.12.2@sha256:b7f31c482d200a509ecd589fa7151ba4f24a8ce8cfb51ae0eaefc0f54313bdb9
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
