@@ -34,7 +34,7 @@ spec:
       containers:
         - name: 24games
           # Dockerfile: https://github.com/sebastka/24Games/blob/master/Dockerfile
-          image: ghcr.io/sebastka/24games:edge@sha256:36e0a1ad5751951cfcdb8d25f30c10a6f48fbcd33f0c03053c54e555cdcf0a24
+          image: ghcr.io/sebastka/24games:edge@sha256:fd50a58b6616ac0a5dc9f3721382a4d1d8248a1bef32a577698e6ad25b9df03e
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
