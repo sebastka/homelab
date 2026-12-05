@@ -32,6 +32,39 @@ spec:
         runAsGroup: 65532
         fsGroup: 65532
         seccompProfile: {type: RuntimeDefault}
+      # On the file VM's node (hera: PCI passthrough) when possible, as qBittorrent and deluged: the state directory is
+      # written to its NFS export, and writes from another node cross the Thunderbolt mesh, whose 64 KB packets the VM's
+      # 1500-byte interface refuses (NFS "not responding", pods stuck terminating). Preferred only.
+      affinity:
+        podAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: file}}
+                labelSelector: {matchLabels: {kubevirt.io: virt-launcher, vm.kubevirt.io/name: file}}
+      # One-off, while moving the state directory from Longhorn to NFS: copies the caches over if the NFS directory is
+      # still empty, so they aren't fetched again. Remove it, with longhorn-state-volume and texel-state-pvc, once done.
+      initContainers:
+        - name: migrate-state
+          image: docker.io/library/busybox:1.38.0-musl@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6
+          command:
+            - sh
+            - -ec
+            - |
+              if [ -n "$(ls -A /new)" ]; then echo 'NFS state not empty: nothing copied'; exit 0; fi
+              cp -a /old/. /new/
+              echo "copied: $(du -sh /new | cut -f1)"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {memory: 16Mi}
+            limits: {memory: 64Mi}
+          volumeMounts:
+            - {name: longhorn-state-volume, mountPath: /old, subPath: state, readOnly: true}
+            - {name: state-volume,          mountPath: /new,                 readOnly: false}
       containers:
         - name: texel
           # Dockerfile: https://github.com/sebastka/texel/blob/master/Dockerfile
@@ -55,9 +88,10 @@ spec:
           readinessProbe: {httpGet: {port: http, path: /readyz}, periodSeconds: 30}
           volumeMounts:
             - {name: library-volume, mountPath: /library,                 readOnly: true}
-            - {name: state-volume,   mountPath: /state,   subPath: state, readOnly: false}
+            - {name: state-volume,   mountPath: /state,                  readOnly: false}
             - {name: tls-volume,     mountPath: /tls,                    readOnly: true}  # No subPath: renewals reach the pod
       volumes:
         - {name: library-volume, persistentVolumeClaim: {claimName: texel-games-pvc, readOnly: true}}
         - {name: tls-volume,     secret: {secretName: texel-tls}}  # Certificate.texel-tls.yaml: WebTransport's certificate
-        - {name: state-volume,   persistentVolumeClaim: {claimName: texel-state-pvc, readOnly: false}}  # Caches (DATs, artwork, game details), kept across restarts
+        - {name: state-volume,   persistentVolumeClaim: {claimName: texel-state-nfs-pvc, readOnly: false}}  # Caches (DATs, artwork, game details), kept across restarts
+        - {name: longhorn-state-volume, persistentVolumeClaim: {claimName: texel-state-pvc, readOnly: true}}  # migrate-state's source

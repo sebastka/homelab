@@ -27,3 +27,17 @@ spec:
   resources: {requests: {storage: 2Gi}}
   storageClassName: longhorn-encrypted
   volumeName: texel-state-pv
+---
+# Texel's state directory, on NFS (PersistentVolume.yaml): replaces texel-state-pvc above
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: texel-state-nfs-pvc
+  namespace: texel
+  labels:
+    app.kubernetes.io/name: texel
+spec:
+  accessModes: [ReadWriteOncePod]
+  resources: {requests: {storage: 1Gi}}
+  storageClassName: nfs-static
+  volumeName: texel-state-nfs-pv
