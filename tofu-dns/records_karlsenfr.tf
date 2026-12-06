@@ -68,6 +68,25 @@ resource "cloudflare_dns_record" "karlsenfr_cname_ldap" {
   zone_id = cloudflare_zone.karlsenfr.id
 }
 
+# LiveKit's signalling and its token service, through the ingress; media and TURN go straight to the public IP (helios)
+resource "cloudflare_dns_record" "karlsenfr_cname_livekit" {
+  content = cloudflare_zone.karlsenfr.name
+  name    = "livekit"
+  proxied = false
+  ttl     = 1
+  type    = "CNAME"
+  zone_id = cloudflare_zone.karlsenfr.id
+}
+
+resource "cloudflare_dns_record" "karlsenfr_cname_livekit-jwt" {
+  content = cloudflare_zone.karlsenfr.name
+  name    = "livekit-jwt"
+  proxied = false
+  ttl     = 1
+  type    = "CNAME"
+  zone_id = cloudflare_zone.karlsenfr.id
+}
+
 # Matrix Authentication Service
 resource "cloudflare_dns_record" "karlsenfr_cname_mas" {
   content = cloudflare_zone.karlsenfr.name
@@ -110,6 +129,16 @@ resource "cloudflare_dns_record" "karlsenfr_cname_openpgpkey" {
 resource "cloudflare_dns_record" "karlsenfr_cname_sync" {
   content = cloudflare_zone.karlsenfr.name
   name    = "sync"
+  proxied = false
+  ttl     = 1
+  type    = "CNAME"
+  zone_id = cloudflare_zone.karlsenfr.id
+}
+
+# coturn (helios): TURN for Matrix's 1:1 calls
+resource "cloudflare_dns_record" "karlsenfr_cname_turn" {
+  content = cloudflare_zone.karlsenfr.name
+  name    = "turn"
   proxied = false
   ttl     = 1
   type    = "CNAME"
