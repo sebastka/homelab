@@ -32,34 +32,12 @@ spec:
         - type: ResponseHeaderModifier
           responseHeaderModifier:
             add:
-              - {name: Content-Security-Policy, value: default-src 'none';}
-              - &HSTS {name: Strict-Transport-Security, value: 'max-age=31536000; includeSubDomains; preload'}
-              - &XCTO {name: X-Content-Type-Options, value: nosniff}
-              - &XFO {name: X-Frame-Options, value: DENY}
-              - &CORP {name: Cross-Origin-Resource-Policy, value: same-origin}
-              - &RP {name: Referrer-Policy, value: no-referrer}
-              - &PP {name: Permissions-Policy, value: 'accelerometer=(), autoplay=(), camera=(), encrypted-media=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()'}
-
-    # WKD is read cross-origin by webmail clients, so this path keeps the
-    # permissive CORS header the karlsen-fr route already gave it.
-    - matches: [path: {type: PathPrefix, value: /.well-known}]
-      backendRefs: [{name: web, kind: Service, port: 80}]
-      filters:
-        - type: ResponseHeaderModifier
-          responseHeaderModifier:
-            add:
-              - {name: Access-Control-Allow-Origin, value: '*'}
-              - {name: Content-Security-Policy, value: default-src 'none';}
-              - *HSTS
-              - *XCTO
-              - *XFO
-              - {name: Cross-Origin-Resource-Policy, value: cross-origin}
-              - *RP
-              - *PP
+              - {name: Strict-Transport-Security, value: 'max-age=31536000; includeSubDomains; preload'}  # Only HSTS here: it must cover every response for these hostnames, including the ones that never reach nginx. nginx sets the rest (the image's /etc/nginx/headers/).
 ---
 # karlsen.fr's /.well-known, out of the karlsen-fr route (and its bouncer) for the same reasons: Matrix delegation
 # (/.well-known/matrix/), WebFinger, CalDAV/CardDAV redirects and WKD are read by servers and clients, which can't
 # solve a captcha. The longer prefix wins over the karlsen-fr route's "/" for these hostnames.
+# The BIMI logo (/bimi.svg, named by the default._bimi TXT record) is fetched by mailbox providers, likewise.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -73,20 +51,10 @@ spec:
     - karlsen.fr
     - www.karlsen.fr
   rules:
-    - matches: [path: {type: PathPrefix, value: /.well-known}]
+    - matches: [{path: {type: PathPrefix, value: /.well-known}}, {path: {type: Exact, value: /bimi.svg}}]
       backendRefs: [{name: web, kind: Service, port: 80}]
       filters:
         - type: ResponseHeaderModifier
           responseHeaderModifier:
             add:
-              - {name: Access-Control-Allow-Origin, value: '*'}
-              - {name: Content-Security-Policy, value: default-src 'none';}
-              - {name: Strict-Transport-Security, value: 'max-age=31536000; includeSubDomains; preload'}
-              - {name: X-Content-Type-Options, value: nosniff}
-              - {name: X-Frame-Options, value: DENY}
-              - {name: Cross-Origin-Resource-Policy, value: same-origin}
-              - {name: Cross-Origin-Embedder-Policy, value: require-corp}
-              - {name: Cross-Origin-Opener-Policy, value: same-origin}
-              - {name: Referrer-Policy, value: no-referrer}
-              - {name: Permissions-Policy, value: 'accelerometer=(), autoplay=(), camera=(), encrypted-media=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()'}
-              - {name: Integrity-Policy, value: 'blocked-destinations=(script style),sources=(inline)'}
+              - {name: Strict-Transport-Security, value: 'max-age=31536000; includeSubDomains; preload'}  # Only HSTS here: it must cover every response for these hostnames, including the ones that never reach nginx. nginx sets the rest (the image's /etc/nginx/headers/).

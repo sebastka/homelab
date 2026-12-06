@@ -6,7 +6,6 @@ metadata:
   name: website
   namespace: homepage
   annotations:
-    reloader.stakater.com/auto: 'true'
     argocd.argoproj.io/sync-wave: '2'
 spec:
   strategy: {type: Recreate}
@@ -39,10 +38,8 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: nginx
-          # Dockerfile: https://github.com/nginx/docker-nginx-unprivileged/blob/main/Dockerfile-alpine-slim.template
-          image: docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine-slim@sha256:a8cb0f33d51fa107c96fd2bd3a71aaf564ec131e9d2bdf8700944f0ed8b170d7
-          command: [nginx]
-          args: ['-c', '/etc/nginx/nginx.custom.conf', '-g', 'daemon off;']
+          # Dockerfile: https://github.com/sebastka/karlsen.fr/blob/master/Dockerfile
+          image: ghcr.io/sebastka/karlsen-fr:9b2fcb4@sha256-b50659b53dc170fea55f886b746e0e08e0d1d932ccb5f91310e87b0973a9e0bc
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -55,20 +52,3 @@ spec:
           startupProbe: {httpGet: {port: 8080, path: /}, initialDelaySeconds: 2, periodSeconds: 10, failureThreshold: 3}
           livenessProbe: {httpGet: {port: 8080, path: /}, initialDelaySeconds: 10, periodSeconds: 120}
           readinessProbe: {httpGet: {port: 8080, path: /}, initialDelaySeconds: 10, periodSeconds: 120}
-          volumeMounts:
-            - {name: var-cache-nginx-volume, mountPath: /var/cache/nginx/client_temp,  subPath: client_temp,              readOnly: true}
-            - {name: var-cache-nginx-volume, mountPath: /var/cache/nginx/fastcgi_temp, subPath: fastcgi_temp,             readOnly: true}
-            - {name: var-cache-nginx-volume, mountPath: /var/cache/nginx/proxy_temp,   subPath: proxy_temp,               readOnly: true}
-            - {name: var-cache-nginx-volume, mountPath: /var/cache/nginx/scgi_temp,    subPath: scgi_temp,                readOnly: true}
-            - {name: var-cache-nginx-volume, mountPath: /var/cache/nginx/uwsgi_temp,   subPath: uwsgi_temp,               readOnly: true}
-            - {name: nginx-config-volume,    mountPath: /etc/nginx/nginx.custom.conf,  subPath: nginx.custom.conf,        readOnly: true}
-            - {name: nginx-config-volume,    mountPath: /etc/nginx/conf.d/sites.conf,  subPath: 'sites.conf',             readOnly: true}
-            - {name: karlsenfr-volume,       mountPath: /mnt/karlsenfr/autoconfig,     subPath: mnt/karlsenfr/autoconfig, readOnly: true}
-            - {name: karlsenfr-volume,       mountPath: /mnt/karlsenfr/mta-sts,        subPath: mnt/karlsenfr/mta-sts,    readOnly: true}
-            - {name: karlsenfr-volume,       mountPath: /mnt/karlsenfr/openpgpkey,     subPath: mnt/karlsenfr/openpgpkey, readOnly: true}
-            - {name: karlsenfr-volume,       mountPath: /mnt/karlsenfr/other,          subPath: mnt/karlsenfr/other,      readOnly: true}
-            - {name: karlsenfr-volume,       mountPath: /mnt/karlsenfr/www,            subPath: mnt/karlsenfr/www,        readOnly: true}
-      volumes:
-        - {name: nginx-config-volume,    configMap: {name: nginx-config}}
-        - {name: karlsenfr-volume,       image: {reference: ghcr.io/sebastka/karlsen-fr:b90a989@sha256:0b61289cf209db2fb87273f5abecf08d94a68c931340e7142e85884652ab65e8}}
-        - {name: var-cache-nginx-volume, emptyDir: {}}

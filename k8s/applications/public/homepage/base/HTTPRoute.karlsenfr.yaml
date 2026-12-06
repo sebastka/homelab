@@ -19,15 +19,4 @@ spec:
         - type: ResponseHeaderModifier
           responseHeaderModifier:
             add:
-              # - {name: Access-Control-Allow-Origin, value: '*'}
-              - {name: Content-Security-Policy, value: "default-src 'none'; style-src-elem 'self'; script-src-elem 'strict-dynamic' 'sha384-KPeA/26PIq5WbcyWlRDbvq0HWa4gFrKKRv81ybeQs9rqQnJAbndGAZ48jMny7xgp' 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none';"}
-              - {name: Strict-Transport-Security, value: 'max-age=31536000; includeSubDomains; preload'}
-              - {name: X-Content-Type-Options, value: nosniff}
-              - {name: X-Frame-Options, value: DENY}
-              - {name: Cross-Origin-Resource-Policy, value: same-origin}
-              - {name: Cross-Origin-Embedder-Policy, value: require-corp}
-              - {name: Cross-Origin-Opener-Policy, value: same-origin}
-              - {name: Referrer-Policy, value: no-referrer}
-              - {name: Permissions-Policy, value: 'accelerometer=(), autoplay=(), camera=(), encrypted-media=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()'}
-              - {name: Integrity-Policy, value: 'blocked-destinations=(script style),sources=(inline)'}
-              # - &RE {name: Reporting-Endpoints, value: ''}
+              - {name: Strict-Transport-Security, value: 'max-age=31536000; includeSubDomains; preload'}  # Only HSTS here: it must cover every response for these hostnames, including the ones that never reach nginx. nginx sets the rest (the image's /etc/nginx/headers/).
