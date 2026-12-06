@@ -22,7 +22,7 @@ resource "cloudflare_dns_record" "karlsenfr_caa" {
 # Authelia / OIDC
 resource "cloudflare_dns_record" "karlsenfr_cname_auth" {
   content = cloudflare_zone.karlsenfr.name
-  name    = "auth"
+  name    = "auth.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -32,7 +32,7 @@ resource "cloudflare_dns_record" "karlsenfr_cname_auth" {
 # Thunderbird autoconfig, served by us -- not by Domeneshop
 resource "cloudflare_dns_record" "karlsenfr_cname_autoconfig" {
   content = cloudflare_zone.karlsenfr.name
-  name    = "autoconfig"
+  name    = "autoconfig.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -41,7 +41,7 @@ resource "cloudflare_dns_record" "karlsenfr_cname_autoconfig" {
 
 resource "cloudflare_dns_record" "karlsenfr_cname_captcha" {
   content = cloudflare_zone.karlsenfr.name
-  name    = "captcha"
+  name    = "captcha.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -51,7 +51,7 @@ resource "cloudflare_dns_record" "karlsenfr_cname_captcha" {
 # Forgejo
 resource "cloudflare_dns_record" "karlsenfr_cname_git" {
   content = cloudflare_zone.karlsenfr.name
-  name    = "git"
+  name    = "git.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -61,7 +61,7 @@ resource "cloudflare_dns_record" "karlsenfr_cname_git" {
 # LLDAP
 resource "cloudflare_dns_record" "karlsenfr_cname_ldap" {
   content = cloudflare_zone.karlsenfr.name
-  name    = "ldap"
+  name    = "ldap.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -71,7 +71,7 @@ resource "cloudflare_dns_record" "karlsenfr_cname_ldap" {
 # LiveKit's signalling and its token service, through the ingress; media and TURN go straight to the public IP (helios)
 resource "cloudflare_dns_record" "karlsenfr_cname_livekit" {
   content = cloudflare_zone.karlsenfr.name
-  name    = "livekit"
+  name    = "livekit.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -80,7 +80,7 @@ resource "cloudflare_dns_record" "karlsenfr_cname_livekit" {
 
 resource "cloudflare_dns_record" "karlsenfr_cname_livekit-jwt" {
   content = cloudflare_zone.karlsenfr.name
-  name    = "livekit-jwt"
+  name    = "livekit-jwt.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -90,7 +90,7 @@ resource "cloudflare_dns_record" "karlsenfr_cname_livekit-jwt" {
 # Matrix Authentication Service
 resource "cloudflare_dns_record" "karlsenfr_cname_mas" {
   content = cloudflare_zone.karlsenfr.name
-  name    = "mas"
+  name    = "mas.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -99,7 +99,7 @@ resource "cloudflare_dns_record" "karlsenfr_cname_mas" {
 
 resource "cloudflare_dns_record" "karlsenfr_cname_matrix" {
   content = cloudflare_zone.karlsenfr.name
-  name    = "matrix"
+  name    = "matrix.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -109,7 +109,7 @@ resource "cloudflare_dns_record" "karlsenfr_cname_matrix" {
 # policy host for the _mta-sts TXT below
 resource "cloudflare_dns_record" "karlsenfr_cname_mta-sts" {
   content = cloudflare_zone.karlsenfr.name
-  name    = "mta-sts"
+  name    = "mta-sts.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -119,7 +119,7 @@ resource "cloudflare_dns_record" "karlsenfr_cname_mta-sts" {
 # WKD
 resource "cloudflare_dns_record" "karlsenfr_cname_openpgpkey" {
   content = cloudflare_zone.karlsenfr.name
-  name    = "openpgpkey"
+  name    = "openpgpkey.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -128,7 +128,7 @@ resource "cloudflare_dns_record" "karlsenfr_cname_openpgpkey" {
 
 resource "cloudflare_dns_record" "karlsenfr_cname_sync" {
   content = cloudflare_zone.karlsenfr.name
-  name    = "sync"
+  name    = "sync.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -138,7 +138,7 @@ resource "cloudflare_dns_record" "karlsenfr_cname_sync" {
 # coturn (helios): TURN for Matrix's 1:1 calls
 resource "cloudflare_dns_record" "karlsenfr_cname_turn" {
   content = cloudflare_zone.karlsenfr.name
-  name    = "turn"
+  name    = "turn.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -147,7 +147,7 @@ resource "cloudflare_dns_record" "karlsenfr_cname_turn" {
 
 resource "cloudflare_dns_record" "karlsenfr_cname_www" {
   content = cloudflare_zone.karlsenfr.name
-  name    = "www"
+  name    = "www.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -167,7 +167,7 @@ resource "cloudflare_dns_record" "karlsenfr_mx" {
 # Null MX (RFC 7505) for subdomains: only the apex receives mail.
 resource "cloudflare_dns_record" "karlsenfr_mx_wc" {
   content  = "."
-  name     = "*"
+  name     = "*.${cloudflare_zone.karlsenfr.name}"
   priority = 0
   proxied  = false
   ttl      = 1
@@ -177,7 +177,7 @@ resource "cloudflare_dns_record" "karlsenfr_mx_wc" {
 
 # Mail client autodiscovery, served by Domeneshop.
 resource "cloudflare_dns_record" "karlsenfr_srv_autodiscover" {
-  name     = "_autodiscover._tcp"
+  name     = "_autodiscover._tcp.${cloudflare_zone.karlsenfr.name}"
   priority = 0
   proxied  = false
   ttl      = 1
@@ -194,7 +194,7 @@ resource "cloudflare_dns_record" "karlsenfr_srv_autodiscover" {
 # Libravatar federation for @karlsen.fr addresses. Clients resolve this, then
 # fetch https://<target>/avatar/<md5-or-sha256 of the lowercased address>.
 resource "cloudflare_dns_record" "karlsenfr_srv_avatars_sec" {
-  name     = "_avatars-sec._tcp"
+  name     = "_avatars-sec._tcp.${cloudflare_zone.karlsenfr.name}"
   priority = 0
   proxied  = false
   ttl      = 1
@@ -209,7 +209,7 @@ resource "cloudflare_dns_record" "karlsenfr_srv_avatars_sec" {
 }
 
 resource "cloudflare_dns_record" "karlsenfr_srv_caldavs" {
-  name     = "_caldavs._tcp"
+  name     = "_caldavs._tcp.${cloudflare_zone.karlsenfr.name}"
   priority = 0
   proxied  = false
   ttl      = 3600
@@ -224,7 +224,7 @@ resource "cloudflare_dns_record" "karlsenfr_srv_caldavs" {
 }
 
 resource "cloudflare_dns_record" "karlsenfr_srv_carddavs" {
-  name     = "_carddavs._tcp"
+  name     = "_carddavs._tcp.${cloudflare_zone.karlsenfr.name}"
   priority = 0
   proxied  = false
   ttl      = 1
@@ -239,7 +239,7 @@ resource "cloudflare_dns_record" "karlsenfr_srv_carddavs" {
 }
 
 resource "cloudflare_dns_record" "karlsenfr_srv_imaps" {
-  name     = "_imaps._tcp"
+  name     = "_imaps._tcp.${cloudflare_zone.karlsenfr.name}"
   priority = 0
   proxied  = false
   ttl      = 1
@@ -254,7 +254,7 @@ resource "cloudflare_dns_record" "karlsenfr_srv_imaps" {
 }
 
 resource "cloudflare_dns_record" "karlsenfr_srv_submissions" {
-  name     = "_submissions._tcp"
+  name     = "_submissions._tcp.${cloudflare_zone.karlsenfr.name}"
   priority = 0
   proxied  = false
   ttl      = 1
@@ -270,7 +270,7 @@ resource "cloudflare_dns_record" "karlsenfr_srv_submissions" {
 
 resource "cloudflare_dns_record" "karlsenfr_txt_caldavs" {
   content = var.domeneshop.dav-path
-  name    = "_caldavs._tcp"
+  name    = "_caldavs._tcp.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"
@@ -279,7 +279,7 @@ resource "cloudflare_dns_record" "karlsenfr_txt_caldavs" {
 
 resource "cloudflare_dns_record" "karlsenfr_txt_carddavs" {
   content = var.domeneshop.dav-path
-  name    = "_carddavs._tcp"
+  name    = "_carddavs._tcp.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"
@@ -288,7 +288,7 @@ resource "cloudflare_dns_record" "karlsenfr_txt_carddavs" {
 
 resource "cloudflare_dns_record" "karlsenfr_txt_dmarc" {
   content = format(var.domeneshop.dmarc-ruf-rua, "mailto:ruf@karlsen.fr", "mailto:${var.domeneshop.ds-rua},mailto:rua@karlsen.fr")
-  name    = "_dmarc"
+  name    = "_dmarc.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"
@@ -308,7 +308,7 @@ resource "cloudflare_dns_record" "karlsenfr_txt_spf" {
 # copy until max_age expires. Last change: max_age 86400 -> 1209600.
 resource "cloudflare_dns_record" "karlsenfr_txt_mta-sts" {
   content = "v=STSv1; id=1789935207;"
-  name    = "_mta-sts"
+  name    = "_mta-sts.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"
@@ -317,7 +317,7 @@ resource "cloudflare_dns_record" "karlsenfr_txt_mta-sts" {
 
 resource "cloudflare_dns_record" "karlsenfr_txt_tls_smtp" {
   content = "v=TLSRPTv1; rua=mailto:tlsrpt@karlsen.fr"
-  name    = "_smtp._tls"
+  name    = "_smtp._tls.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"
@@ -326,7 +326,7 @@ resource "cloudflare_dns_record" "karlsenfr_txt_tls_smtp" {
 
 resource "cloudflare_dns_record" "karlsenfr_cname_dkim_ds" {
   content = "ds202503.karlsen.fr.dkim.domeneshop.no"
-  name    = "ds202503._domainkey"
+  name    = "ds202503._domainkey.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -337,7 +337,7 @@ resource "cloudflare_dns_record" "karlsenfr_cname_dkim_ds" {
 # that require a mark certificate (Gmail) will not render the logo.
 resource "cloudflare_dns_record" "karlsenfr_txt_bimi" {
   content = "v=BIMI1; l=https://www.karlsen.fr/icons/K.svg; a=; avp=personal;" # lvs= (local part selector, if I want a logo for sebastian@karlsen.fr only)
-  name    = "default._bimi"
+  name    = "default._bimi.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"
@@ -365,7 +365,7 @@ resource "cloudflare_dns_record" "karlsenfr_txt_verify_openai" {
 
 resource "cloudflare_dns_record" "karlsenfr_txt_verify_tailscale" {
   content = "\"v2=u83JYJhNAB1pPii6wLTzYQcCenK8WqgAHXYF3ZAChhfQ\""
-  name    = "_tailscale-challenge"
+  name    = "_tailscale-challenge.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"
@@ -376,7 +376,7 @@ resource "cloudflare_dns_record" "karlsenfr_txt_verify_tailscale" {
 # owner name and content after a key change.
 resource "cloudflare_dns_record" "karlsenfr_openpgpkey_sebastian" {
   content = "mDMEaq1dgBYJKwYBBAHaRw8BAQdASA7cwfTLDThvAkjBQERRwz1NGPkvEzwHG1C6shzA19+0KFNlYmFzdGlhbiBLYXJsc2VuIDxzZWJhc3RpYW5Aa2FybHNlbi5mcj6ImQQTFgoAQRYhBAslsmxTe0C1sgjzpsdMAuZtDL7PBQJqrV2AAhsBBQkDwmcABQsJCAcCAiICBhUKCQgLAgQWAgMBAh4HAheAAAoJEMdMAuZtDL7P5wwA/1vvlS1tXFI72VSr6pAR2vKeenk4vbN1JMyS71I1YvXYAQC5KOeO4hRcqAdDAhfeiUtlz79VLuE8b3FavzloLXIxA7gzBGqtXfAWCSsGAQQB2kcPAQEHQPpwCIVNuhWrYkgMhh+H1LEOvSbVOBtJuDWbjpWC5XKoiPQEGBYKACYWIQQLJbJsU3tAtbII86bHTALmbQy+zwUCaq1d8AIbAgUJAeEzgACBCRDHTALmbQy+z3YgBBkWCgAdFiEE70Q1MpVF2DHW6W+9NUlTFL5XHaMFAmqtXfAACgkQNUlTFL5XHaPeZAEAvWU5NUUjVLuUN0nAKDnmuWcJ3+UWUraq4aR9w3mM0gIA/RWGCWQjBTB1fockyEMh2WjOuadOeEwBGXQn2xkAoIwHRmYA/RzT5m0SdUWWCwHTHzaejJ69DTgJb5Uys9SNGS9fn4LZAPii4gmp7XWWGuJOt2XJkIqoL7GYEBHGO1A1lLk1d1kEuDgEaq1eABIKKwYBBAGXVQEFAQEHQNvEJiRsh8XAO68CAG/fY60fGCCVyr0wGOPr0nvedi4fAwEIB4h+BBgWCgAmFiEECyWybFN7QLWyCPOmx0wC5m0Mvs8FAmqtXgACGwwFCQHhM4AACgkQx0wC5m0Mvs+gwQEAoiRDov+MWhoeO+hW2tyGzJY+Xp1FvDMFW6mcPr/w6x8BANonTMayccloxq5nqfKVB3nReNVdVPwhknddolHSft8FuDMEaq1eChYJKwYBBAHaRw8BAQdACjE+rhyVKBbZKZim92VHsZYY4cX4Sjxk2SZ2/NrS2Z2IfgQYFgoAJhYhBAslsmxTe0C1sgjzpsdMAuZtDL7PBQJqrV4KAhsgBQkB4TOAAAoJEMdMAuZtDL7Pr94BAJT+GvkGUXN4RJoPdVfyUvpYRPnugzEfrxY35QXbZdtNAP94DLcIW8a15d0NFBRB+nSRhA3+krZXR5TEMFkclLszCA=="
-  name    = "4dd68e2ab3a30973318ea903e088b3d3480655ef4236109fe47272c1._openpgpkey"
+  name    = "4dd68e2ab3a30973318ea903e088b3d3480655ef4236109fe47272c1._openpgpkey.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "OPENPGPKEY"
@@ -388,7 +388,7 @@ resource "cloudflare_dns_record" "karlsenfr_openpgpkey_sebastian" {
 # DMARC stops it. No wildcard CNAME here to conflict with.
 resource "cloudflare_dns_record" "karlsenfr_txt_spf_wc" {
   content = "\"v=spf1 -all\""
-  name    = "*"
+  name    = "*.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"

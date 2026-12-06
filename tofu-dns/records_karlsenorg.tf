@@ -16,7 +16,7 @@ resource "cloudflare_dns_record" "karlsenorg_caa" {
 # Unlike karlsen.fr, autoconfig points straight at Domeneshop here.
 resource "cloudflare_dns_record" "karlsenorg_cname_autoconfig" {
   content = var.domeneshop.autoconfig
-  name    = "autoconfig"
+  name    = "autoconfig.${cloudflare_zone.karlsenorg.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -27,7 +27,7 @@ resource "cloudflare_dns_record" "karlsenorg_cname_autoconfig" {
 # hands out the same policy document as karlsen.fr.
 resource "cloudflare_dns_record" "karlsenorg_cname_mta-sts" {
   content = cloudflare_zone.karlsenorg.name
-  name    = "mta-sts"
+  name    = "mta-sts.${cloudflare_zone.karlsenorg.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -37,7 +37,7 @@ resource "cloudflare_dns_record" "karlsenorg_cname_mta-sts" {
 # CrowdSec captcha callback (envoy-proxy-bouncer-karlsenorg), as captcha.karlsen.fr
 resource "cloudflare_dns_record" "karlsenorg_cname_captcha" {
   content = cloudflare_zone.karlsenorg.name
-  name    = "captcha"
+  name    = "captcha.${cloudflare_zone.karlsenorg.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -46,7 +46,7 @@ resource "cloudflare_dns_record" "karlsenorg_cname_captcha" {
 
 resource "cloudflare_dns_record" "karlsenorg_cname_www" {
   content = cloudflare_zone.karlsenorg.name
-  name    = "www"
+  name    = "www.${cloudflare_zone.karlsenorg.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -64,7 +64,7 @@ resource "cloudflare_dns_record" "karlsenorg_mx" {
 }
 
 resource "cloudflare_dns_record" "karlsenorg_srv_autodiscover" {
-  name     = "_autodiscover._tcp"
+  name     = "_autodiscover._tcp.${cloudflare_zone.karlsenorg.name}"
   priority = 0
   proxied  = false
   ttl      = 3600
@@ -79,7 +79,7 @@ resource "cloudflare_dns_record" "karlsenorg_srv_autodiscover" {
 }
 
 resource "cloudflare_dns_record" "karlsenorg_srv_caldavs" {
-  name     = "_caldavs._tcp"
+  name     = "_caldavs._tcp.${cloudflare_zone.karlsenorg.name}"
   priority = 0
   proxied  = false
   ttl      = 3600
@@ -94,7 +94,7 @@ resource "cloudflare_dns_record" "karlsenorg_srv_caldavs" {
 }
 
 resource "cloudflare_dns_record" "karlsenorg_srv_carddavs" {
-  name     = "_carddavs._tcp"
+  name     = "_carddavs._tcp.${cloudflare_zone.karlsenorg.name}"
   priority = 0
   proxied  = false
   ttl      = 3600
@@ -110,7 +110,7 @@ resource "cloudflare_dns_record" "karlsenorg_srv_carddavs" {
 
 resource "cloudflare_dns_record" "karlsenorg_txt_caldavs" {
   content = var.domeneshop.dav-path
-  name    = "_caldavs._tcp"
+  name    = "_caldavs._tcp.${cloudflare_zone.karlsenorg.name}"
   proxied = false
   ttl     = 3600
   type    = "TXT"
@@ -119,7 +119,7 @@ resource "cloudflare_dns_record" "karlsenorg_txt_caldavs" {
 
 resource "cloudflare_dns_record" "karlsenorg_txt_carddavs" {
   content = var.domeneshop.dav-path
-  name    = "_carddavs._tcp"
+  name    = "_carddavs._tcp.${cloudflare_zone.karlsenorg.name}"
   proxied = false
   ttl     = 3600
   type    = "TXT"
@@ -128,7 +128,7 @@ resource "cloudflare_dns_record" "karlsenorg_txt_carddavs" {
 
 resource "cloudflare_dns_record" "karlsenorg_txt_dmarc" {
   content = format(var.domeneshop.dmarc-ruf-rua, "mailto:ruf@karlsen.org", "mailto:${var.domeneshop.ds-rua},mailto:rua@karlsen.org")
-  name    = "_dmarc"
+  name    = "_dmarc.${cloudflare_zone.karlsenorg.name}"
   proxied = false
   ttl     = 3600
   type    = "TXT"
@@ -139,7 +139,7 @@ resource "cloudflare_dns_record" "karlsenorg_txt_dmarc" {
 # copy until max_age expires.
 resource "cloudflare_dns_record" "karlsenorg_txt_mta-sts" {
   content = "v=STSv1; id=1789935207;"
-  name    = "_mta-sts"
+  name    = "_mta-sts.${cloudflare_zone.karlsenorg.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"
@@ -148,7 +148,7 @@ resource "cloudflare_dns_record" "karlsenorg_txt_mta-sts" {
 
 resource "cloudflare_dns_record" "karlsenorg_cname_dkim_ds" {
   content = "ds202610.karlsen.org.dkim.domeneshop.no"
-  name    = "ds202610._domainkey"
+  name    = "ds202610._domainkey.${cloudflare_zone.karlsenorg.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -160,7 +160,7 @@ resource "cloudflare_dns_record" "karlsenorg_cname_dkim_ds" {
 # (RFC 8460 s3). Needs tlsrpt@karlsen.org to exist at Domeneshop.
 resource "cloudflare_dns_record" "karlsenorg_txt_tls_smtp" {
   content = "v=TLSRPTv1; rua=mailto:tlsrpt@${cloudflare_zone.karlsenorg.name}"
-  name    = "_smtp._tls"
+  name    = "_smtp._tls.${cloudflare_zone.karlsenorg.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"
@@ -181,7 +181,7 @@ resource "cloudflare_dns_record" "karlsenorg_txt_spf" {
 # DMARC stops it. No wildcard CNAME here to conflict with.
 resource "cloudflare_dns_record" "karlsenorg_txt_spf_wc" {
   content = var.domeneshop.spf-ds
-  name    = "*"
+  name    = "*.${cloudflare_zone.karlsenorg.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"

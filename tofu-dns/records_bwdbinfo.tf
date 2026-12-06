@@ -15,7 +15,7 @@ resource "cloudflare_dns_record" "bwdbinfo_caa" {
 
 resource "cloudflare_dns_record" "bwdbinfo_cname_www" {
   content = cloudflare_zone.bwdbinfo.name
-  name    = "www"
+  name    = "www.${cloudflare_zone.bwdbinfo.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -48,7 +48,7 @@ resource "cloudflare_dns_record" "bwdbinfo_txt_spf" {
 # DMARC stops it -- so receivers that check SPF but not DMARC would let it by.
 resource "cloudflare_dns_record" "bwdbinfo_txt_spf_wc" {
   content = var.domeneshop.spf-empty
-  name    = "*"
+  name    = "*.${cloudflare_zone.bwdbinfo.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"
@@ -58,7 +58,7 @@ resource "cloudflare_dns_record" "bwdbinfo_txt_spf_wc" {
 # rua goes to Cloudflare only; the Domeneshop address went with the mailboxes.
 resource "cloudflare_dns_record" "bwdbinfo_txt_dmarc" {
   content = format(var.domeneshop.dmarc-rua, "mailto:fe220f49f8c040a1a1c01a44b17a2d54@dmarc-reports.cloudflare.net")
-  name    = "_dmarc"
+  name    = "_dmarc.${cloudflare_zone.bwdbinfo.name}"
   proxied = false
   ttl     = 3600
   type    = "TXT"

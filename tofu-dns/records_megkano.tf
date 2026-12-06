@@ -22,7 +22,7 @@ resource "cloudflare_dns_record" "megkano_a" {
 
 resource "cloudflare_dns_record" "megkano_a_www" {
   content = "185.134.245.113"
-  name    = "www"
+  name    = "www.${cloudflare_zone.megkano.name}"
   proxied = false
   ttl     = 1
   type    = "A"
@@ -31,7 +31,7 @@ resource "cloudflare_dns_record" "megkano_a_www" {
 
 resource "cloudflare_dns_record" "megkano_cname_autoconfig" {
   content = var.domeneshop.autoconfig
-  name    = "autoconfig"
+  name    = "autoconfig.${cloudflare_zone.megkano.name}"
   proxied = false
   ttl     = 1
   type    = "CNAME"
@@ -49,7 +49,7 @@ resource "cloudflare_dns_record" "megkano_mx" {
 }
 
 resource "cloudflare_dns_record" "megkano_srv_autodiscover" {
-  name     = "_autodiscover._tcp"
+  name     = "_autodiscover._tcp.${cloudflare_zone.megkano.name}"
   priority = 0
   proxied  = false
   ttl      = 1
@@ -64,7 +64,7 @@ resource "cloudflare_dns_record" "megkano_srv_autodiscover" {
 }
 
 resource "cloudflare_dns_record" "megkano_srv_caldavs" {
-  name     = "_caldavs._tcp"
+  name     = "_caldavs._tcp.${cloudflare_zone.megkano.name}"
   priority = 0
   proxied  = false
   ttl      = 1
@@ -79,7 +79,7 @@ resource "cloudflare_dns_record" "megkano_srv_caldavs" {
 }
 
 resource "cloudflare_dns_record" "megkano_srv_carddavs" {
-  name     = "_carddavs._tcp"
+  name     = "_carddavs._tcp.${cloudflare_zone.megkano.name}"
   priority = 0
   proxied  = false
   ttl      = 1
@@ -95,7 +95,7 @@ resource "cloudflare_dns_record" "megkano_srv_carddavs" {
 
 resource "cloudflare_dns_record" "megkano_txt_caldavs" {
   content = var.domeneshop.dav-path
-  name    = "_caldavs._tcp"
+  name    = "_caldavs._tcp.${cloudflare_zone.megkano.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"
@@ -104,7 +104,7 @@ resource "cloudflare_dns_record" "megkano_txt_caldavs" {
 
 resource "cloudflare_dns_record" "megkano_txt_carddavs" {
   content = var.domeneshop.dav-path
-  name    = "_carddavs._tcp"
+  name    = "_carddavs._tcp.${cloudflare_zone.megkano.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"
@@ -113,7 +113,7 @@ resource "cloudflare_dns_record" "megkano_txt_carddavs" {
 
 resource "cloudflare_dns_record" "megkano_txt_dmarc" {
   content = format(var.domeneshop.dmarc-rua, "mailto:${var.domeneshop.ds-rua},mailto:198308768a4741d989365a4536cb7909@dmarc-reports.cloudflare.net")
-  name    = "_dmarc"
+  name    = "_dmarc.${cloudflare_zone.megkano.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"
@@ -135,7 +135,7 @@ resource "cloudflare_dns_record" "megkano_txt_spf" {
 # publish p=reject with nothing signing its mail.
 resource "cloudflare_dns_record" "megkano_txt_dkim" {
   content = "\"v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqOXj0kAh3G1SAmxTOUOpbmLfl3Z6unRPVnEUNseMsxMntE1UiE+HsuaIncbXT4vL6tsn8rIPOwMAhFS1bEhGORW8narJzLj4ObUVVl8R4ZkvW6w53fLML+70v1e6gRyDf7bUfEAepyarEX6gQi+FtkTkrMN+vQQ1qjac4U/zZvOELmgLAQU4tuFqSSwIjrW\" \"eZBGXnLEGMk9PN0sX0FJnSsW1+VzvHw2jizeghkwnLpRMMpPgiuED29xf0+Nb5Xz0HHre7j31SGq5SZp5vdR/M3gZTJjlhPmQ9VapjQBnBQRt1XONpk1W6tk29oS9DGyt/jtAapxaeYnbKPbwIxOIwwIDAQAB\""
-  name    = "ds202601._domainkey"
+  name    = "ds202601._domainkey.${cloudflare_zone.megkano.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"
@@ -147,7 +147,7 @@ resource "cloudflare_dns_record" "megkano_txt_dkim" {
 # DMARC stops it. No wildcard CNAME here to conflict with.
 resource "cloudflare_dns_record" "megkano_txt_spf_wc" {
   content = var.domeneshop.spf-ds
-  name    = "*"
+  name    = "*.${cloudflare_zone.megkano.name}"
   proxied = false
   ttl     = 1
   type    = "TXT"
