@@ -37,7 +37,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: stork
-          image: ghcr.io/sebastka/stork:2.6.0@sha256:156998f44a5cbe3a65cc510931c94fae52ddfff35aeb3c20bbdeac5f58dbaf11
+          image: ghcr.io/sebastka/stork:2.6.0@sha256:9910549824d509aac314b2546a40463a2d5576532bc80b05ef28e83fc2102ddb
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
