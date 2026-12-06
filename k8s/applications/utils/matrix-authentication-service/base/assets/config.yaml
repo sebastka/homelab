@@ -70,7 +70,7 @@ passwords:
 
 account:
   email_change_allowed: false
-  displayname_change_allowed: true
+  displayname_change_allowed: false  # Authelia's (LLDAP's) name, imported at sign-up (claims_imports); Synapse's enable_set_displayname too
   password_registration_enabled: false
   # password_registration_email_required: true
   password_change_allowed: false
@@ -114,7 +114,7 @@ upstream_oauth2:
           action: require
           template: "{{ user.preferred_username }}"
         displayname:
-          action: suggest
+          action: force  # Authelia's (LLDAP's) name, not editable at sign-up (displayname_change_allowed: false)
           template: "{{ user.name }}"
         email:
           action: suggest
