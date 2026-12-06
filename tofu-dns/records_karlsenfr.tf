@@ -68,7 +68,7 @@ resource "cloudflare_dns_record" "karlsenfr_cname_ldap" {
   zone_id = cloudflare_zone.karlsenfr.id
 }
 
-# LiveKit's signalling and its token service, through the ingress; media and TURN go straight to the public IP (helios)
+# LiveKit (helios): its signalling and token service (HTTPS on 7443), and its media
 resource "cloudflare_dns_record" "karlsenfr_cname_livekit" {
   content = cloudflare_zone.karlsenfr.name
   name    = "livekit.${cloudflare_zone.karlsenfr.name}"
