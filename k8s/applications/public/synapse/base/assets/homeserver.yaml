@@ -110,7 +110,7 @@ media_retention:
 # coturn on helios (sebastka/nixos: hosts/helios/rtc), for legacy 1:1 calls: Element itself calls through Element
 # Call and LiveKit (element_call.use_exclusively), which hands out the same coturn as its own fallback. Kept for
 # other servers' users and clients still on legacy calls.
-turn_uris: ['turn:turn.karlsen.fr:3478?transport=udp', 'turn:turn.karlsen.fr:3478?transport=tcp']
+turn_uris: ['turn:turn.karlsen.fr:3478?transport=udp', 'turn:turn.karlsen.fr:3478?transport=tcp', 'turns:turn.karlsen.fr:5349?transport=tcp']
 # turn_shared_secret:  # In secret: coturn's static-auth-secret
 turn_user_lifetime: 86400000
 turn_allow_guests: false
