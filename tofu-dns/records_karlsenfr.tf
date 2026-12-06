@@ -336,7 +336,7 @@ resource "cloudflare_dns_record" "karlsenfr_cname_dkim_ds" {
 # BIMI. Empty "a=" declares no VMC, so this is self-asserted: mailbox providers
 # that require a mark certificate (Gmail) will not render the logo.
 resource "cloudflare_dns_record" "karlsenfr_txt_bimi" {
-  content = "v=BIMI1; l=https://www.karlsen.fr/icons/K.svg; a=; avp=personal;" # lvs= (local part selector, if I want a logo for sebastian@karlsen.fr only)
+  content = "v=BIMI1; l=https://www.karlsen.fr/bimi.svg; a=; avp=personal;" # lvs= (local part selector, if I want a logo for sebastian@karlsen.fr only)
   name    = "default._bimi.${cloudflare_zone.karlsenfr.name}"
   proxied = false
   ttl     = 1
