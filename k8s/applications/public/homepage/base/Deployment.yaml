@@ -39,7 +39,7 @@ spec:
       containers:
         - name: nginx
           # Dockerfile: https://github.com/sebastka/karlsen.fr/blob/master/Dockerfile
-          image: ghcr.io/sebastka/karlsen-fr:ef66c80@sha256:5ecdee55351aaca741258caefb7ac0a739a58d313df80b31da654f7a88a26414
+          image: ghcr.io/sebastka/karlsen-fr:f562a25@sha256:9a603fc24c09f92acb5adadb0f72e914c0253bb0737178780981cbd097dc409f
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
