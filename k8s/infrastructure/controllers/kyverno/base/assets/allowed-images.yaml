@@ -239,6 +239,7 @@
 - docker.io/vectorim/element-web
 
 # application/public/homepage
+- ghcr.io/sebastka/karlsen-fr
 
 # applications/public/slink
 # - docker.io/anirdev/slink
