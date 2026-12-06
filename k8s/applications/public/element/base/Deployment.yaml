@@ -59,7 +59,6 @@ spec:
             - {name: nginx-volume, mountPath: /etc/nginx/conf.d/}
             - {name: nginx-real-ip, mountPath: /etc/nginx/conf.d/real_ip.conf, subPath: real_ip.conf, readOnly: true}
             - {name: element-config-volume, mountPath: /app/config.json, subPath: config.json, readOnly: true}
-            - {name: element-config-volume, mountPath: /app/config.element.karlsen.app.json, subPath: config.element.karlsen.app.json, readOnly: true}
       volumes:
         - {name: tmp-volume, emptyDir: {}}
         - {name: nginx-volume, emptyDir: {}}

@@ -49,13 +49,26 @@ database:
 event_cache_size: 10K
 
 ## Ratelimiting ##
-rc_messages_per_second: 0.2
-rc_message_burst_count: 10.0
+rc_message: {per_second: 0.5, burst_count: 30}  # Element Call's recommendation (MatrixRTC's state and key events)
+rc_delayed_event_mgmt: {per_second: 1, burst_count: 20}  # MatrixRTC's delayed events: its "leave" sent if a client vanishes
 federation_rc_window_size: 1000
 federation_rc_sleep_limit: 10
 federation_rc_sleep_delay: 500
 federation_rc_reject_limit: 50
 federation_rc_concurrent: 3
+
+## MatrixRTC (Element Call) ##
+# LiveKit and lk-jwt-service on helios (sebastka/nixos: hosts/helios/rtc), behind its nginx on 7443: the same names
+# from the LAN (Unbound answers the router's address), the tailnet (likewise) and the Internet (the public IP).
+# Announced to clients through MSC4143's /rtc/transports; karlsen.fr's /.well-known/matrix/client also names it
+# (org.matrix.msc4143.rtc_foci), for clients that read it there. Newer clients ask Synapse for their LiveKit token
+# (/rtc/livekit, MSC4512), which forwards to lk-jwt-service (app_service_config_files); older ones ask
+# livekit_service_url directly.
+matrix_rtc:
+  transports:
+    - type: livekit
+      livekit_service_url: https://livekit-jwt.karlsen.fr:7443
+max_event_delay_duration: 24h  # Delayed events (MSC4140), off by default: a call's membership is removed when a client drops off.
 
 ## Files ##
 media_store_path: /data/media_store
@@ -88,14 +101,17 @@ media_retention:
   remote_media_lifetime: 90d
 
 ## Captcha ##
-# recaptcha_public_key: 6LcEjMMsAAAAADAOTbQN8CLUek_FLKV1cYsDtZT0
+# recaptcha_public_key:
 # # recaptcha_private_key:  # In secrets.yaml
 # enable_registration_captcha: true
 # recaptcha_siteverify_api: "https://www.google.com/recaptcha/api/siteverify"
 
 ## Turn ##
-turn_uris: ['turns:staticauth.openrelay.metered.ca:443', 'turn:staticauth.openrelay.metered.ca:80']
-turn_shared_secret: openrelayprojectsecret
+# coturn on helios (sebastka/nixos: hosts/helios/rtc), for legacy 1:1 calls: Element itself calls through Element
+# Call and LiveKit (element_call.use_exclusively), which hands out the same coturn as its own fallback. Kept for
+# other servers' users and clients still on legacy calls.
+turn_uris: ['turn:turn.karlsen.fr:3478?transport=udp', 'turn:turn.karlsen.fr:3478?transport=tcp']
+# turn_shared_secret:  # In secret: coturn's static-auth-secret
 turn_user_lifetime: 86400000
 turn_allow_guests: false
 
@@ -109,16 +125,27 @@ restrict_public_rooms_to_local_users: false
 bcrypt_rounds: 12
 allow_guest_access: false
 enable_group_creation: true
+enable_set_displayname: false  # Names come from Authelia (LLDAP), through MAS
 
 ## Metrics ###
 enable_metrics: true
 report_stats: true
 
 ## API Configuration ##
-app_service_config_files: []
+# One registration file each, in the synapse-appservices Secret (mounted at /appservices): they carry the services' tokens.
+app_service_config_files:
+  - /appservices/lk-jwt-service.yaml  # Element Call's LiveKit tokens (MSC4512's /rtc/livekit), on helios
 
 # macaroon_secret_key:  # In secret
 # form_secret:  # In secret
+
+## Push ##
+# Notifications to phones go through the app's push gateway (Element's, for Element's apps), then Google's or Apple's:
+# send them the event's id alone, never its content (sender, room name, text: only for unencrypted rooms, the rest is
+# ciphertext anyway). Element's apps ask for that already (event_id_only); this covers every other app, which fetches
+# the message from here.
+push:
+  include_content: false
 
 ## Signing Keys ##
 signing_key_path: /karlsen.fr.signing.key
@@ -178,10 +205,11 @@ experimental_features:
   # msc3984_appservice_key_query: false         # MSC3984 (2023-03-24): Proxy key queries to exclusive app services
   # msc4028_push_encrypted_events: false        # MSC4028 (2023-06-13): Push all encrypted events to clients regardless of content
   # msc4069_profile_inhibit_propagation: false  # MSC4069 (2023-10-23): Inhibit profile update propagation to rooms
+  msc4075_enabled: true     # MSC4075: MatrixRTC invites and notifications (ringing for Element Call)
   # msc4076_enabled: false  # MSC4076 (2023-11-12): Add disable_badge_count to pusher configuration
   msc4108_enabled: true     # MSC4108 (2024-02-22): QR code login - transfer E2EE identity without password/passphrase; requires MAS
   # msc4133_enabled: false  # MSC4133 (2024-04-19): Custom profile fields
-  # msc4143_enabled: false  # MSC4143 (2024-05-10): MatrixRTC transport using Livekit backend
+  msc4143_enabled: true     # MSC4143 (2024-05-10): MatrixRTC transport using Livekit backend (matrix_rtc, above)
   # msc4155_enabled: false  # MSC4155 (2024-06-13): Invite filtering
   # msc4169_enabled: false  # MSC4169 (2024-07-07): Backwards-compatible redaction sending via /send
   msc4210_enabled: false    # MSC4210 (2024-10-03): Remove legacy mention fallbacks
@@ -198,5 +226,7 @@ experimental_features:
   # msc4388_mode: "off"     # MSC4388 (2025-12-10): Secure out-of-band channel for QR sign-in; requires MAS (off/open/authenticated)
   # msc4450_enabled: false  # MSC4450 (2026-04-14): Identity provider selection for legacy SSO (m.login.sso) - not applicable with MAS
   # msc4452_enabled: false  # MSC4452 (2026-04-21): Advertise URL preview capability - returns 403 when url_preview_enabled is false
+  msc4502_enabled: true     # MSC4502: Targeted and unrestricted room member queries (lk-jwt-service's membership checks)
+  msc4512_enabled: true     # MSC4512: Delegating parts of the C-S and S-S API to application services (/rtc/livekit to lk-jwt-service)
 
 # vim:ft=yaml

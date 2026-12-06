@@ -18,6 +18,7 @@ configMapGenerator:
 resources:
   - Namespace.yaml
   - SealedSecret.synapse-secrets.yaml
+  - SealedSecret.synapse-appservices.yaml
   - PersistentVolumeClaim.yaml
   - ServiceAccount.yaml
   - Deployment.yaml
