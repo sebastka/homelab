@@ -58,7 +58,7 @@ spec:
       containers:
         - name: metube
           # Dockerfile: https://github.com/alexta69/metube/blob/master/Dockerfile
-          image: ghcr.io/alexta69/metube:2026.11.24@sha256:c423654da5b9d29b02a8092713607b906d63d17fd7e0a2f52228218a0d3e2a7b
+          image: ghcr.io/alexta69/metube:2026.12.07@sha256:756070f04cc193c310c540fc7e72e9e3e822bbdc844772f0c3134b300f365740
           command: [python3, app/main.py]
           securityContext:
             allowPrivilegeEscalation: false
@@ -84,7 +84,7 @@ spec:
             - {name: ytdl-options, mountPath: /mnt/ytdl-options.json, subPath: ytdl-options.json}
         - name: bgutils-pot
           # Dockerfile: https://github.com/alexta69/metube/blob/master/Dockerfile
-          image: ghcr.io/alexta69/metube:2026.11.24@sha256:c423654da5b9d29b02a8092713607b906d63d17fd7e0a2f52228218a0d3e2a7b
+          image: ghcr.io/alexta69/metube:2026.12.07@sha256:756070f04cc193c310c540fc7e72e9e3e822bbdc844772f0c3134b300f365740
           command: [bgutil-pot, server]
           securityContext:
             allowPrivilegeEscalation: false
