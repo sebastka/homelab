@@ -49,7 +49,7 @@ spec:
       initContainers:
         - name: deluged-init
           # Dockerfile: https://github.com/sebastka/containers/blob/main/apps/deluge/Dockerfile
-          image: ghcr.io/sebastka/deluge:2.2.0@sha256:ec01a8113a5bd15f2832b96e41053d33ba934a7a6bacb5638a0e376daeb9d824
+          image: ghcr.io/sebastka/deluge:2.2.0@sha256:088d5b9eaa3ab26e8246dec747aa16fe16d88fc6fa265b6eac36d4e92dd93fee
           # The image has no shell: Python, from Deluge's own virtualenv
           command: [/opt/deluge/bin/python, -c]
           args:
@@ -83,7 +83,7 @@ spec:
       containers:
         - name: deluged
           # Dockerfile: https://github.com/sebastka/containers/blob/main/apps/deluge/Dockerfile
-          image: ghcr.io/sebastka/deluge:2.2.0@sha256:ec01a8113a5bd15f2832b96e41053d33ba934a7a6bacb5638a0e376daeb9d824
+          image: ghcr.io/sebastka/deluge:2.2.0@sha256:088d5b9eaa3ab26e8246dec747aa16fe16d88fc6fa265b6eac36d4e92dd93fee
           command:
             - /opt/deluge/bin/deluged
             - --config=/config
