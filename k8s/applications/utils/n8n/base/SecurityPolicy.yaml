@@ -1,58 +1,14 @@
-# Cross namespace attachment?
-# - https://github.com/envoyproxy/gateway/issues/5143
-# OIDC:
-# - https://gateway.envoyproxy.io/docs/tasks/security/oidc/
+# Replaces the Gateway-level default deny: public, behind CrowdSec (bouncer and WAF). n8n authenticates its users
+# itself (editor and API); webhooks, forms and MCP servers carry their own authentication, set per node.
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: allow-sso
+  name: allow-all-http
   namespace: n8n
 spec:
   targetRefs:
-    - {group: gateway.networking.k8s.io, kind: HTTPRoute, name: protected}
-  oidc:
-    clientID: envoy
-    clientSecret: {namespace: n8n, kind: Secret, name: oidc}
-    cookieConfig: {sameSite: Lax}
-    cookieDomain: n8n.karlsen.app
-    cookieNames: {accessToken: oidc-access-token, idToken: oidc-id-token}
-    logoutPath: /authelia/logout
-    provider:
-      issuer: https://auth.karlsen.fr
-      authorizationEndpoint: https://auth.karlsen.fr/api/oidc/authorization
-      tokenEndpoint: https://auth.karlsen.fr/api/oidc/token
-    redirectURL: https://n8n.karlsen.app/authelia/openid_connect/callback
-    forwardAccessToken: false
-    refreshToken: false
-    passThroughAuthHeader: false
-    # resources: []
-    scopes: [openid, email, profile, groups]
-  jwt:
-    providers:
-      - name: authelia
-        issuer: https://auth.karlsen.fr
-        audiences: [envoy]
-        remoteJWKS: {uri: https://auth.karlsen.fr/jwks.json}
-        extractFrom: {cookies: [oidc-id-token]}
-  authorization:
-    defaultAction: Deny
-    rules:
-      - name: allow-homelab-users
-        action: Allow
-        principal:
-          jwt:
-            provider: authelia
-            claims:
-              - {name: groups, valueType: StringArray, values: ['k8s_admins']}
----
-apiVersion: gateway.envoyproxy.io/v1alpha1
-kind: SecurityPolicy
-metadata:
-  name: webhook
-  namespace: n8n
-spec:
-  targetRefs:
-    - {group: gateway.networking.k8s.io, kind: HTTPRoute, name: webhook}
-  authorization:
-    defaultAction: Allow
+    - {group: gateway.networking.k8s.io, kind: HTTPRoute, name: n8n}  # The chart's (values.yaml: httpRoute)
+  extAuth:
+    failOpen: false
+    grpc: {backendRefs: [{group: '', kind: Service, namespace: envoy-gateway-system, name: envoy-proxy-bouncer-karlsenapp, port: 8080}]}

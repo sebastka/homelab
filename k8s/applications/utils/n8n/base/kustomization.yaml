@@ -6,25 +6,92 @@ namespace: n8n
 generatorOptions:
   disableNameSuffixHash: true
 
-configMapGenerator:
-  - {namespace: n8n, name: n8n-env, envs: [assets/n8n.env]}
-
 components:
   - ../../../../common/valkey
 
 resources:
   - Namespace.yaml
-  - SealedSecret.oidc.yaml
   - SealedSecret.n8n-secrets.yaml
-  - HTTPRoute.yaml
   - SecurityPolicy.yaml
   - CiliumNetworkPolicy.yaml
+
+# The chart's images, pinned here for Renovate (values.yaml sets only the repositories).
+# The task runner's version must match n8n's: Renovate updates them together (renovate.json).
+images:
+  - {name: docker.io/n8nio/n8n,     newTag: 3.5.5, digest: sha256:20463bad8ef47097b348600b0fdad221b45776ef355e490b4c12af74ced90e2d}
+  - {name: docker.io/n8nio/runners, newTag: 3.5.5, digest: sha256:038620afaeea4b88e15c08b8a3f936f7745bfa6c43cfdbddb867f357acaf6bbf}
 
 helmCharts:
   - name: n8n
     repo: oci://ghcr.io/n8n-io/n8n-helm-chart
-    version: 1.22.1
+    version: 2.0.0
     releaseName: n8n
     namespace: n8n
     includeCRDs: true
     valuesFile: values.yaml
+
+patches:
+  # Security headers on the chart's HTTPRoute (values.yaml: httpRoute), which has no filters of its own. Not the
+  # Content-Security-Policy: n8n sends its own, nonce-based. "set" replaces a header n8n also sends instead of doubling
+  # it. The tests stop the build if the chart reorders its rules: 0 the production webhook paths, 1 the rest (main).
+  - target: {group: gateway.networking.k8s.io, kind: HTTPRoute, name: n8n}
+    patch: |-
+      - {op: test, path: /spec/rules/0/matches/0/path/value, value: /webhook/}
+      - {op: test, path: /spec/rules/1/matches/0/path/value, value: /}
+      - op: add
+        path: /spec/rules/0/filters
+        value:
+          - type: ResponseHeaderModifier
+            responseHeaderModifier:
+              set:
+                - {name: Access-Control-Allow-Origin, value: '*'}
+                - {name: Strict-Transport-Security, value: 'max-age=31536000; includeSubDomains; preload'}
+                - {name: X-Content-Type-Options, value: nosniff}
+                - {name: X-Frame-Options, value: DENY}
+                - {name: Cross-Origin-Resource-Policy, value: same-origin}
+                - {name: Cross-Origin-Embedder-Policy, value: require-corp}
+                - {name: Cross-Origin-Opener-Policy, value: same-origin}
+                - {name: Referrer-Policy, value: no-referrer}
+      - op: add
+        path: /spec/rules/1/filters
+        value:
+          - type: ResponseHeaderModifier
+            responseHeaderModifier:
+              set:
+                - {name: Strict-Transport-Security, value: 'max-age=31536000; includeSubDomains; preload'}
+                - {name: X-Content-Type-Options, value: nosniff}
+                - {name: X-Frame-Options, value: DENY}
+                - {name: Cross-Origin-Resource-Policy, value: same-origin}
+                - {name: Cross-Origin-Embedder-Policy, value: require-corp}
+                - {name: Cross-Origin-Opener-Policy, value: same-origin}
+                - {name: Referrer-Policy, value: no-referrer}
+                - {name: Permissions-Policy, value: 'accelerometer=(), autoplay=(), camera=(), encrypted-media=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()'}
+  # Writable ~/.n8n on workers and webhook processors (read-only root filesystems, values.yaml): n8n writes its settings
+  # file there at start. The chart gives one to main only.
+  - target: {kind: Deployment, name: n8n-webhook-processor}
+    patch: |-
+      - {op: test, path: /spec/template/spec/containers/0/name, value: n8n-webhook-processor}
+      - {op: add, path: /spec/template/spec/volumes/-, value: {name: n8n-home-volume, emptyDir: {sizeLimit: 256Mi}}}
+      - {op: add, path: /spec/template/spec/containers/0/volumeMounts/-, value: {name: n8n-home-volume, mountPath: /home/node/.n8n}}
+  # The same on workers, and the task runner's own /tmp and home: it runs users' Code nodes, so it shares nothing with n8n
+  - target: {kind: Deployment, name: n8n-worker}
+    patch: |-
+      - {op: test, path: /spec/template/spec/containers/0/name, value: n8n-worker}
+      - {op: test, path: /spec/template/spec/containers/1/name, value: task-runner}
+      - {op: add, path: /spec/template/spec/volumes/-, value: {name: n8n-home-volume, emptyDir: {sizeLimit: 256Mi}}}
+      - {op: add, path: /spec/template/spec/volumes/-, value: {name: runner-tmp-volume, emptyDir: {sizeLimit: 1Gi}}}
+      - {op: add, path: /spec/template/spec/volumes/-, value: {name: runner-home-volume, emptyDir: {sizeLimit: 256Mi}}}
+      - {op: add, path: /spec/template/spec/containers/0/volumeMounts/-, value: {name: n8n-home-volume, mountPath: /home/node/.n8n}}
+      - op: add
+        path: /spec/template/spec/containers/1/volumeMounts
+        value:
+          - {name: runner-tmp-volume,  mountPath: /tmp}
+          - {name: runner-home-volume, mountPath: /home/runner}
+  # The chart's helm test pod (a hook, no security context: the namespace's restricted profile refuses it), useless here
+  - target: {kind: Pod, name: n8n-test-connection}
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Pod
+      metadata:
+        name: n8n-test-connection

@@ -111,6 +111,12 @@
       "enabled": false
     },
     {
+      "description": "n8n and its task runner: the runner's version must match n8n's (applications/utils/n8n kustomization.yaml images), so one PR moves both",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/n8nio/n8n", "docker.io/n8nio/runners"],
+      "groupName": "n8n images"
+    },
+    {
       "description": "Automerge every non-major update, all ecosystems",
       "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest", "bump"],
       "automerge": true
@@ -192,6 +198,12 @@
     {
       "description": "Majors always need a human; keep them off automerge",
       "matchUpdateTypes": ["major"],
+      "automerge": false
+    },
+    {
+      "description": "n8n's newest minor is usually a beta (its next tag; stable lags one minor), which Renovate can't tell from a release: a human checks n8n's stable tag before merging. Kept after the automerge rule, which it overrides",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/n8nio/n8n", "docker.io/n8nio/runners"],
       "automerge": false
     },
     {
