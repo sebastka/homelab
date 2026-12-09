@@ -38,7 +38,7 @@ spec:
       role_attribute_path: contains(groups[*], 'k8s_admins') && 'Admin' || 'Viewer'
       auth_style: InHeader
       # auto_login: "true"
-  version: 'docker.io/grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101'  # renovate: datasource=docker
+  version: 'docker.io/grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2'  # renovate: datasource=docker
   deployment:
     spec:
       template:
