@@ -24,7 +24,7 @@ images:
 helmCharts:
   - name: n8n
     repo: oci://ghcr.io/n8n-io/n8n-helm-chart
-    version: 2.0.0
+    version: 2.1.0
     releaseName: n8n
     namespace: n8n
     includeCRDs: true
