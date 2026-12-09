@@ -19,7 +19,7 @@ resources:
 # The task runner's version must match n8n's: Renovate updates them together (renovate.json).
 images:
   - {name: docker.io/n8nio/n8n,     newTag: 3.5.5, digest: sha256:20463bad8ef47097b348600b0fdad221b45776ef355e490b4c12af74ced90e2d}
-  - {name: docker.io/n8nio/runners, newTag: 3.5.5, digest: sha256:038620afaeea4b88e15c08b8a3f936f7745bfa6c43cfdbddb867f357acaf6bbf}
+  - {name: docker.io/n8nio/runners, newTag: 3.6.0, digest: sha256:1013d6a2271602e0501d9a5b1c5c7107efb116855ec8ba10c82200d3a42164fc}
 
 helmCharts:
   - name: n8n
