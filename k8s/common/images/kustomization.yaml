@@ -6,6 +6,6 @@ images:
   - {name: alpine,         newName: docker.io/library/alpine,  newTag: 3.25.0,          digest: sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc}
   - {name: alpine/kubectl, newName: docker.io/alpine/kubectl,  newTag: 1.37.3,          digest: sha256:b35b0e25edaaa9ca3c2d2bd08a19a26983d82dfb82ab9e287f3c9610d0b5eb3d}
   - {name: busybox,        newName: docker.io/library/busybox, newTag: 1.38.0-glibc,    digest: sha256:99813cb178ace2cd9c6c53ee3bddef5d2f5708aa438335111d7a9e3c5e1aaebe}
-  - {name: mariadb,        newName: dhi.io/mariadb,            newTag: 13.2.1-debian13, digest: sha256:cd69a465f7f8001adc8142cc0331a2a09ad3ccaf58618622215c224e8857a95e}
+  - {name: mariadb,        newName: dhi.io/mariadb,            newTag: 13.2.1-debian13, digest: sha256:844c078d3af97e166d19a57964d1d82a37ddcd501511a1fc55f887d5b146a139}
   - {name: postgres,       newName: dhi.io/postgres,           newTag: 18.7-alpine3.24, digest: sha256:3684cb616b3c12be007e9f9f8041cfad964fa0d90c522b72a40e4bb462fb9d9c}
   - {name: valkey,         newName: dhi.io/valkey,             newTag: 9.2.1-debian13,  digest: sha256:591c4733d2b0d79922327cdfdbe6769922ce9ac5d89cc5b768835824a90a1968}
