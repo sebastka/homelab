@@ -279,8 +279,8 @@
 - ghcr.io/utensils/mcp-nixos
 
 # applications/utils/n8n
-- docker.n8n.io/n8nio/n8n
-- n8nio/runners
+- docker.io/n8nio/n8n
+- docker.io/n8nio/runners
 
 # applications/utils/nextcloud
 # - library/nextcloud

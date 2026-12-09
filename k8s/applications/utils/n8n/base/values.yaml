@@ -1,14 +1,19 @@
 # yaml-language-server: $schema=values.schema.json
 # https://github.com/n8n-io/n8n-hosting/blob/main/charts/n8n/values.yaml
+# Chart 2.x (n8n 3.0): upgrade notes in https://github.com/n8n-io/n8n-hosting/blob/main/charts/n8n/UPGRADING.md
 ---
+
+# Tag and digest: kustomization.yaml (images), which Renovate updates. Docker Hub rather than docker.n8n.io (the same
+# images, behind Docker Hub's anonymous rate limit).
+image:
+  repository: docker.io/n8nio/n8n
 
 queueMode:
   enabled: true
   workerReplicaCount: 1
-  # Worker concurrency (number of jobs each worker can handle simultaneously)
-  workerConcurrency: 10
+  # workerConcurrency: unset, n8n's default (10)
 
-# Load balancer must route /webhook/* to webhook processor service
+# The chart's HTTPRoute sends n8n's production webhook paths to them
 webhookProcessor:
   enabled: true
   replicaCount: 1
@@ -25,56 +30,79 @@ multiMain:
     maxSkew: 1
     whenUnsatisfiable: ScheduleAnyway
 
+# A task-runner sidecar in each worker pod. Its token: N8N_RUNNERS_AUTH_TOKEN in n8n-secrets (secretRefs)
 taskRunners:
   enabled: true
   mode: external
-  authToken:
-    existingSecret: n8n-secrets
-    existingSecretKey: N8N_RUNNERS_AUTH_TOKEN
+  image:
+    repository: docker.io/n8nio/runners  # Tag and digest: kustomization.yaml (images), with n8n's
   resources:
-    requests: {memory: 128Mi}
-    limits: {memory: 512Mi}
+    requests: {cpu: null, memory: 128Mi}  # cpu: null drops the chart's default CPU request and limit, as in our other apps
+    limits: {cpu: null, memory: 512Mi}
 
 strategy: {type: Recreate}
 
 ingress: {enabled: false}
 
-persistence: {enabled: false}
-# extraVolumeMounts: [{name: n8n-data-volume, mountPath: /home/node/.n8n}]
-# extraVolumes: [{name: n8n-data-volume, persistentVolumeClaim: {claimName: n8n}}]
+# Editor, API and webhooks on one host. n8n authenticates its users itself; CrowdSec in front (SecurityPolicy.yaml).
+# Also sets the public URLs (https://n8n.karlsen.app) and N8N_PROXY_HOPS (1: Envoy Gateway).
+httpRoute:
+  enabled: true
+  parentRefs:
+    - {namespace: gateway, name: default, sectionName: https-wc-karlsen-app}
+  hostnames: [n8n.karlsen.app]
 
+persistence: {enabled: false}
+
+# cpu: null drops the chart's default CPU requests and limits, as in our other apps
 resources:
   main:
-    requests: {memory: 256Mi}
-    limits: {memory: 768Mi}
+    requests: {cpu: null, memory: 256Mi}
+    limits: {cpu: null, memory: 768Mi}
   worker:
-    requests: {memory: 256Mi}
-    limits: {memory: 512Mi}
+    requests: {cpu: null, memory: 256Mi}
+    limits: {cpu: null, memory: 512Mi}
   webhookProcessor:
-    requests: {memory: 256Mi}
-    limits: {memory: 512Mi}
+    requests: {cpu: null, memory: 256Mi}
+    limits: {cpu: null, memory: 512Mi}
 
+# Read-only root filesystems, as in our other apps (the chart's other defaults already match: no privilege escalation,
+# every capability dropped, non-root, RuntimeDefault seccomp, no service account token), the task runner included.
+# Writable: /tmp below on main, workers and webhook processors; ~/.n8n (main: the chart's own volume; workers and
+# webhook processors: kustomization.yaml patches), and the task runner's /tmp and home (kustomization.yaml patches).
+containerSecurityContext:
+  shared:
+    readOnlyRootFilesystem: true
+extraVolumes:
+  - {name: tmp-volume, emptyDir: {sizeLimit: 1Gi}}
+extraVolumeMounts:
+  - {name: tmp-volume, mountPath: /tmp}
+
+# CiliumNetworkPolicy.yaml instead
 networkPolicy: {enabled: false}
 
 config:
   timezone: Europe/Oslo
-  # extraEnv: []
-  extraEnvFrom: [configMapRef: {name: n8n-env}]
+
+env:
+  shared:
+    # https://docs.n8n.io/hosting/configuration/environment-variables/security/
+    N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: true
+    N8N_SAMESITE_COOKIE: strict
 
 # Enterprise license required for multi-main setup
 license:
   enabled: true
-  # activationKey:
   existingSecret:
     name: n8n-secrets
     key: N8N_LICENCE_ACTIVATIONKEY
 
+# N8N_ENCRYPTION_KEY and N8N_RUNNERS_AUTH_TOKEN.
 secretRefs:
   existingSecret: n8n-secrets
 
 database:
   type: postgresdb
-  useExternal: true
   host: postgres.postgres.svc.cluster.local
   port: 5432
   database: n8n
@@ -86,6 +114,5 @@ database:
 
 redis:
   enabled: true
-  useExternal: true
   host: valkey
   port: 6379
