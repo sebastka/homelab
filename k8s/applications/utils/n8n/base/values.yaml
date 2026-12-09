@@ -68,15 +68,16 @@ resources:
 
 # Read-only root filesystems, as in our other apps (the chart's other defaults already match: no privilege escalation,
 # every capability dropped, non-root, RuntimeDefault seccomp, no service account token), the task runner included.
-# Writable: /tmp below on main, workers and webhook processors; ~/.n8n (main: the chart's own volume; workers and
+# Writable: /tmp and ~/.cache below on main, workers and webhook processors; ~/.n8n (main: the chart's own volume; workers and
 # webhook processors: kustomization.yaml patches), and the task runner's /tmp and home (kustomization.yaml patches).
 containerSecurityContext:
   shared:
     readOnlyRootFilesystem: true
 extraVolumes:
-  - {name: tmp-volume, emptyDir: {sizeLimit: 1Gi}}
+  - {name: tmp-volume, emptyDir: {sizeLimit: 1024Gi}}
 extraVolumeMounts:
-  - {name: tmp-volume, mountPath: /tmp}
+  - {name: tmp-volume, mountPath: /tmp,              subPath: tmp,   readOnly: false}
+  - {name: tmp-volume, mountPath: /home/node/.cache, subPath: cache, readOnly: false}  # main writes its generated static assets there at start
 
 # CiliumNetworkPolicy.yaml instead
 networkPolicy: {enabled: false}
