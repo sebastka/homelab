@@ -36,7 +36,7 @@ spec:
       containers:
         - name: mcp-grafana
           # Dockerfile: https://github.com/grafana/mcp-grafana/blob/main/Dockerfile
-          image: docker.io/grafana/mcp-grafana:2.5.0@sha256:fcdba8b0cbab05b26699f4d22747d44616da3e5258fb4d8a47342d73fdd95ebd
+          image: docker.io/grafana/mcp-grafana:2.6.0@sha256:d7cf542e0c58f4b0a40404c7a122ae396f2ae20849158755bad3e33a7209abea
           # The image's entrypoint selects the SSE transport: replaced, not appended to
           command: [/app/mcp-grafana]
           args:
