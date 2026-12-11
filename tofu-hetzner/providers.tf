@@ -44,3 +44,14 @@ provider "minio" {
   # failing every read.
   s3_compat_mode = true
 }
+
+# Object storage in Nuremberg: Velero's object-locked bucket (buckets.tf), created there in the Cloud Console. The
+# same S3 key pair: Hetzner's keys are per project, valid in every location.
+provider "minio" {
+  alias        = "nbg1"
+  minio_server = "nbg1.your-objectstorage.com"
+  minio_region = "nbg1"
+  minio_ssl    = true
+
+  s3_compat_mode = true
+}
