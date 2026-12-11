@@ -6,6 +6,7 @@ namespace: velero
 resources:
   - Namespace.yaml
   - SealedSecret.hetzner-s3.yaml
+  - SealedSecret.velero-repo-credentials.yaml  # Kopia's repository password
   - CiliumNetworkPolicy.yaml
 
 helmCharts:

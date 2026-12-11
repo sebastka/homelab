@@ -70,11 +70,32 @@ configuration:
   defaultSnapshotMoveData: false
   defaultVolumesToFsBackup: false
   # uploaderType: kopia  # Already default
+  # Kopia's repositories are encrypted with velero-repo-credentials (SealedSecret.velero-repo-credentials.yaml): one
+  # password for every storage location (Velero has no other), set 2026-12-11. Until then Velero's default.
   backupStorageLocation:
+    # Object-locked (tofu-hetzner/buckets.tf: every object version locked 30 days, COMPLIANCE, versioned): a leaked key
+    # can't destroy what was written in the last 30 days. Since 2026-12-11.
+    - name: hetzner-locked
+      provider: aws
+      bucket: sebastka-homelab-longhorn
+      default: true
+      credential:
+        name: hetzner-s3
+        key: cloud
+      config:
+        region: nbg1
+        s3Url: https://nbg1.your-objectstorage.com
+        s3ForcePathStyle: "true"
+    # The backups until 2026-12-11: not locked, and encrypted with Velero's default repository password. Read-only, so
+    # Velero neither writes, deletes nor maintains anything there (its repositories no longer open with the new
+    # password). Restoring one of them: put Velero's default password ("static-passw0rd") back in
+    # velero-repo-credentials for the restore. Remove this location, then the bucket (tofu-hetzner/buckets.tf), once
+    # its last backup has expired (2027-01-10).
     - name: hetzner
       provider: aws
       bucket: sebastka-homelab
-      default: true
+      default: false
+      accessMode: ReadOnly
       credential:
         name: hetzner-s3
         key: cloud
@@ -119,7 +140,7 @@ schedules:
     # useOwnerReferencesInBackup: false
     template:
       ttl: 720h  # 30 days
-      storageLocation: hetzner
+      storageLocation: hetzner-locked
       snapshotMoveData: true
       includedNamespaces: ['*']
       includedResources: [persistentvolumeclaims]
