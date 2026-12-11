@@ -9,7 +9,7 @@ spec:
   # ingress: []
   egress:
     - {toEntities: [kube-apiserver]}
-    - {toFQDNs: [{matchName: hel1.your-objectstorage.com}], toPorts: [ports: [{port: '443', protocol: TCP}]]}  # S3 backup storage
+    - {toFQDNs: [{matchName: nbg1.your-objectstorage.com}, {matchName: hel1.your-objectstorage.com}], toPorts: [ports: [{port: '443', protocol: TCP}]]}  # S3 backup storage: nbg1 (hetzner-locked), hel1 (hetzner, read-only until 2027-01-10)
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -21,7 +21,7 @@ spec:
   # ingress: []
   egress:
     - {toEntities: [kube-apiserver]}
-    - {toFQDNs: [{matchName: hel1.your-objectstorage.com}], toPorts: [ports: [{port: '443', protocol: TCP}]]}  # S3 data movement
+    - {toFQDNs: [{matchName: nbg1.your-objectstorage.com}, {matchName: hel1.your-objectstorage.com}], toPorts: [ports: [{port: '443', protocol: TCP}]]}  # S3 data movement
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -33,7 +33,7 @@ spec:
   # ingress: []
   egress:
     - {toEntities: [kube-apiserver]}
-    - {toFQDNs: [{matchName: hel1.your-objectstorage.com}], toPorts: [ports: [{port: '443', protocol: TCP}]]}
+    - {toFQDNs: [{matchName: nbg1.your-objectstorage.com}, {matchName: hel1.your-objectstorage.com}], toPorts: [ports: [{port: '443', protocol: TCP}]]}
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -56,4 +56,4 @@ spec:
   # ingress: []
   egress:
     - {toEntities: [kube-apiserver]}
-    - {toFQDNs: [{matchName: hel1.your-objectstorage.com}], toPorts: [ports: [{port: '443', protocol: TCP}]]}
+    - {toFQDNs: [{matchName: nbg1.your-objectstorage.com}, {matchName: hel1.your-objectstorage.com}], toPorts: [ports: [{port: '443', protocol: TCP}]]}
