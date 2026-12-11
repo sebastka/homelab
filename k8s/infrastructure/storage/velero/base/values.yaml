@@ -26,7 +26,31 @@ containerSecurityContext:
 metrics:
   enabled: true
   serviceMonitor: {enabled: true}
-  prometheusRule: {enabled: true}
+  # The chart renders it only with rules (spec), and with autodetect off: kustomize's offline Helm render can't see the
+  # PrometheusRule API. VictoriaMetrics' operator turns it into a VMRule. A backup's outcome alerts here, not in Argo CD
+  # (argocd values: a health check that keeps backups Healthy).
+  prometheusRule:
+    enabled: true
+    autodetect: false
+    spec:
+      - alert: VeleroBackupFailed
+        expr: increase(velero_backup_failure_total{schedule!=""}[25h]) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: 'Velero schedule {{ $labels.schedule }}: a backup failed in the last 25 hours'
+          description: kubectl -n velero get backups.velero.io; its DataUploads' status.message name the volume
+      - alert: VeleroBackupPartiallyFailed
+        expr: increase(velero_backup_partial_failure_total{schedule!=""}[25h]) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: 'Velero schedule {{ $labels.schedule }}: a backup partially failed in the last 25 hours'
+          description: kubectl -n velero get backups.velero.io; its DataUploads' status.message name the volume
+      - alert: VeleroBackupTooOld
+        expr: time() - velero_backup_last_successful_timestamp{schedule!=""} > 30 * 3600
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: 'Velero schedule {{ $labels.schedule }}: no successful backup in 30 hours (nightly)'
 
 initContainers:
   - name: velero-plugin-for-aws

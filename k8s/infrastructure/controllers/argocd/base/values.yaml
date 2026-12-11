@@ -18,6 +18,16 @@ configs:
     kustomize.buildOptions: --enable-helm --load-restrictor LoadRestrictionsNone
     timeout.reconciliation: 10m
     timeout.reconciliation.jitter: 120s
+    # Velero's backups carry their Schedule's labels and annotations, Argo CD's tracking included, so Argo CD counts
+    # them in the velero app, whose health a PartiallyFailed one turned Degraded (2026-11-16, until it expires). They
+    # are Velero's output, not in Git: always Healthy here. Their outcome alerts through VictoriaMetrics (velero's
+    # values: metrics.prometheusRule).
+    resource.customizations.health.velero.io_Backup: |
+      local phase = "New"
+      if obj.status ~= nil and obj.status.phase ~= nil then
+        phase = obj.status.phase
+      end
+      return {status = "Healthy", message = "Backup " .. phase .. " (alerts: velero's PrometheusRule)"}
   cmp:
     create: true
   params:
