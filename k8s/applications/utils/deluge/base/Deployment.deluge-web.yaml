@@ -38,7 +38,7 @@ spec:
       initContainers:
         - name: deluge-web-init
           # Dockerfile: https://github.com/sebastka/containers/blob/main/apps/deluge/Dockerfile
-          image: ghcr.io/sebastka/deluge:2.2.0@sha256:47a2d3168e329e301e4a536ff4356e25789523b025b290511071d164cc36d727
+          image: ghcr.io/sebastka/deluge:2.2.0@sha256:c4f577881f7a2526228f2d532a5b7bf4640e2e60b71524d2fbd9e9fd5f9d5a96
           # The image has no shell: Python, from Deluge's own virtualenv. Deluge's config files are
           # two JSON objects in a row: format version, then the settings.
           command: [/opt/deluge/bin/python, -c]
@@ -107,7 +107,7 @@ spec:
       containers:
         - name: deluge-web
           # Dockerfile: https://github.com/sebastka/containers/blob/main/apps/deluge/Dockerfile
-          image: ghcr.io/sebastka/deluge:2.2.0@sha256:47a2d3168e329e301e4a536ff4356e25789523b025b290511071d164cc36d727
+          image: ghcr.io/sebastka/deluge:2.2.0@sha256:c4f577881f7a2526228f2d532a5b7bf4640e2e60b71524d2fbd9e9fd5f9d5a96
           command:
             - /opt/deluge/bin/deluge-web
             - --config=/config
