@@ -23,7 +23,7 @@ resources:
 helmCharts:
   - name: zabbix
     repo: oci://ghcr.io/sebastka/charts
-    version: 0.2.5
+    version: 0.2.6
     releaseName: zabbix
     namespace: zabbix
     valuesFile: values.yaml
