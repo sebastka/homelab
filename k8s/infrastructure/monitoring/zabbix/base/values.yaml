@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/sebastka/charts/master/charts/zabbix/values.schema.json
+# yaml-language-server: $schema=values.schema.json
 # https://github.com/sebastka/charts/tree/master/charts/zabbix
 ---
 database:

@@ -1,0 +1,22 @@
+# One snapshot a week of every volume (the default group), the previous week's deleted (retain counts this job's own
+# snapshots only). Not a backup (Velero's are): it gives every volume's last snapshot a newer one, so that the snapshot
+# cleanup (RecurringJob.snapshot-cleanup.yaml, half an hour later) can purge it. Longhorn can't merge a volume's newest
+# snapshot into the live layer: once marked removed, it stays until a newer snapshot exists, holding more and more
+# superseded data. Velero's nightly snapshots do this for the volumes it backs up; the others had nothing (2026-12-13).
+# Each volume thus keeps one ordinary snapshot, holding at most a week of superseded data.
+#
+# Sunday 04:45 UTC: after Velero (03:00), before the snapshot cleanup (05:00). Attached volumes only, as the cleanup:
+# the Nix stores are out of the default group.
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: weekly-snapshot
+  namespace: longhorn-system
+spec:
+  task: snapshot
+  cron: '45 4 * * 0'  # Sunday 04:45 UTC
+  groups: [default]
+  retain: 1
+  concurrency: 1
+  labels: {}

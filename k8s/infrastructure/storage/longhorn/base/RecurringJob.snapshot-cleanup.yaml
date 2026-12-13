@@ -11,7 +11,8 @@
 # without any recurring-job label, Longhorn puts a volume back in default).
 #
 # Weekly, after the rest of the night's work on the volumes: the integrity check (Sunday 00:00), the database dumps
-# (02:30, 04:00) and Velero (03:00). One volume at a time: a purge rewrites data.
+# (02:30, 04:00), Velero (03:00) and the weekly snapshot (04:45, RecurringJob.weekly-snapshot.yaml), which gives
+# each volume's last snapshot the newer one it needs to be purged. One volume at a time: a purge rewrites data.
 ---
 apiVersion: longhorn.io/v1beta2
 kind: RecurringJob

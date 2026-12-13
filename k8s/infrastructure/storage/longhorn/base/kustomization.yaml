@@ -10,6 +10,7 @@ resources:
   - SealedSecret.longhorn-crypto.yaml
   - StorageClass.longhorn-encrypted.yaml
   - VolumeSnapshotClass.yaml
+  - RecurringJob.weekly-snapshot.yaml  # A newer snapshot for every volume, so that the cleanup can purge the last
   - RecurringJob.snapshot-cleanup.yaml  # Weekly purge of system and removed snapshots
   - PrometheusRule.yaml  # Alerts: snapshots piling up
   # - BackupTarget.yaml
