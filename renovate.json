@@ -196,12 +196,6 @@
       "automerge": false
     },
     {
-      "description": "n8n's newest minor is usually a beta (its next tag; stable lags one minor), which Renovate can't tell from a release: a human checks n8n's stable tag before merging. Kept after the automerge rule, which it overrides",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["docker.io/n8nio/n8n", "docker.io/n8nio/runners"],
-      "automerge": false
-    },
-    {
       "description": "Grafana dashboard revisions are plain integers, so every new one counts as a major; automerge them anyway. Kept after the majors rule, which it overrides",
       "matchDatasources": ["custom.grafana-dashboards"],
       "automerge": true
