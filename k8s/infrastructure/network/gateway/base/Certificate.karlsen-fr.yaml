@@ -10,8 +10,8 @@ spec:
   # commonName:
   dnsNames: [karlsen.fr]
   # subject: {}
-  # privateKey: {}
+  privateKey: {algorithm: ECDSA, size: 384}  # P-384, as Let's Encrypt's ECDSA chain (E7/E8, ISRG Root X2)
   issuerRef: {group: cert-manager.io, kind: ClusterIssuer, name: cloudflare-dns01-issuer}
-  usages: [digital signature, key encipherment]
+  usages: [digital signature]
   # duration:
   # renewBefore:
