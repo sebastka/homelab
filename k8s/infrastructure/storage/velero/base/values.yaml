@@ -25,13 +25,14 @@ containerSecurityContext:
 
 metrics:
   enabled: true
-  serviceMonitor: {enabled: true}
+  serviceMonitor: {enabled: true, namespace: velero}  # Rendered by Argo CD (it sees the API), without a namespace unless set
   # The chart renders it only with rules (spec), and with autodetect off: kustomize's offline Helm render can't see the
   # PrometheusRule API. VictoriaMetrics' operator turns it into a VMRule. A backup's outcome alerts here, not in Argo CD
   # (argocd values: a health check that keeps backups Healthy).
   prometheusRule:
     enabled: true
     autodetect: false
+    namespace: velero  # The chart writes it only when set, and kustomize leaves this CRD's kind alone: else default
     spec:
       - alert: VeleroBackupFailed
         expr: increase(velero_backup_failure_total{schedule!=""}[25h]) > 0
