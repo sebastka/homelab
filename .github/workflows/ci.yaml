@@ -51,9 +51,10 @@ jobs:
           # plus `pipefail` fails the job on every PR that touches no k8s image.
           # A YAML anchor before the reference (`image: &image <ref>`) is dropped, and an alias
           # (`image: *image`) skipped: the reference it points to is on the anchor's line.
+          # Charts' full image references (`fullOverride: <ref>`, Forgejo's) count as `image:` lines.
           git diff --unified=0 "$BASE_SHA" HEAD -- k8s \
-            | { grep -E '^\+[[:space:]]*image:[[:space:]]*\S' || true; } \
-            | sed -E 's/^\+[[:space:]]*image:[[:space:]]*//; s/^&[^[:space:]]+[[:space:]]+//; s/[[:space:]].*$//' \
+            | { grep -E '^\+[[:space:]]*(image|fullOverride):[[:space:]]*\S' || true; } \
+            | sed -E 's/^\+[[:space:]]*(image|fullOverride):[[:space:]]*//; s/^&[^[:space:]]+[[:space:]]+//; s/[[:space:]].*$//' \
             | tr -d '\042\047' \
             | { grep -Ev '[{}$*]|^&|^$' || true; } \
             | sort -u > images.txt

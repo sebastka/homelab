@@ -4,6 +4,13 @@
 
 replicaCount: 1
 
+# Forgejo's own image, pinned here rather than through the chart's appVersion, so its releases arrive without waiting
+# for a chart release. Tag and digest: Renovate (renovate.json, the fullOverride custom manager). The full reference
+# replaces the chart's, which appends -rootless itself; rootless keeps the chart's rootless settings.
+image:
+  rootless: true
+  fullOverride: code.forgejo.org/forgejo/forgejo:15.0.13-rootless@sha256:cbc61d715e12a8306ec1d97f9a518ac030a620abceef8f1f41c035f7444cfa15
+
 service:
   http:
     type: ClusterIP
