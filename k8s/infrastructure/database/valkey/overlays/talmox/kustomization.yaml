@@ -3,6 +3,8 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: valkey
 
+# Each app's Valkey user (valkey-acl: users.acl) and database(s), one app per database (db=):
+#   1  searxng  applications/utils/searxng (its limiter and caches)
 resources:
   - ../../base
   - PersistentVolumeClaim.yaml

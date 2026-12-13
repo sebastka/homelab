@@ -27,5 +27,4 @@ ui:
   # hotkeys: vim
   url_formatting: full
 
-valkey:
-  url: valkey://valkey:6379/0
+# valkey.url: SEARXNG_VALKEY_URL (Secret searxng-valkey), the shared Valkey with SearXNG's own user and database
