@@ -20,4 +20,12 @@ config:
       backend:
         type: Redis
         redis:
-          url: valkey:6379
+          url: valkey.valkey.svc.cluster.local:6379
+    provider:
+      type: Kubernetes
+      kubernetes:
+        rateLimitDeployment:
+          container:
+            env:
+              - {name: REDIS_AUTH, valueFrom: {secretKeyRef: {name: envoy-gateway-valkey, key: REDIS_AUTH}}}  # user:password
+              - {name: CACHE_KEY_PREFIX, value: 'ratelimit:'}  # Its user may only use ratelimit:* keys

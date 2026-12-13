@@ -11,9 +11,6 @@ configMapGenerator:
   - {namespace: authelia, name: privacy-html, files: [response.body=assets/privacy.html]}
   - {namespace: authelia, name: privacy-css,  files: [response.body=assets/privacy.css]}
 
-components:
-  - ../../../../common/valkey
-
 resources:
   - Namespace.yaml
   # - Secret.jwk.yaml
@@ -23,21 +20,3 @@ resources:
   - Service.yaml
   - SecurityPolicy.yaml
   - CiliumNetworkPolicy.yaml
-  - PersistentVolumeClaim.valkey.yaml  # Valkey's sessions, persistent (patch below)
-
-patches:
-  # Authelia's sessions live in Valkey (assets/configuration.yaml: session.redis): persisted (append-only file, synced
-  # every second) on a volume of their own, so Valkey's updates and node moves no longer log everyone out. Here only:
-  # common/valkey stays in memory for the other apps.
-  - target: {kind: Deployment, name: valkey}
-    patch: |-
-      - {op: test, path: /spec/template/spec/containers/0/name, value: valkey}
-      - op: replace
-        path: /spec/template/spec/containers/0/args
-        value: [--appendonly, 'yes', --appendfsync, everysec, --save, '', --dir, /data, --protected-mode, 'no']
-      - op: add
-        path: /spec/template/spec/containers/0/volumeMounts
-        value: [{name: data-volume, mountPath: /data}]
-      - op: add
-        path: /spec/template/spec/volumes
-        value: [{name: data-volume, persistentVolumeClaim: {claimName: authelia-valkey-pvc}}]

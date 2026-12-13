@@ -6,12 +6,10 @@ namespace: n8n
 generatorOptions:
   disableNameSuffixHash: true
 
-components:
-  - ../../../../common/valkey
-
 resources:
   - Namespace.yaml
   - SealedSecret.n8n-secrets.yaml
+  - SealedSecret.n8n-valkey.yaml
   - SecurityPolicy.yaml
   - CiliumNetworkPolicy.yaml
 

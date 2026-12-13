@@ -9,7 +9,6 @@
 - docker.io/alpine/kubectl
 - docker.io/alpine/curl
 - docker.io/alpine/git
-- dhi.io/valkey
 - docker.io/mikefarah/yq
 - docker.io/nginxinc/nginx-unprivileged
 - registry.k8s.io/kubectl
@@ -103,9 +102,10 @@
 # - mirror.gcr.io/aquasec/trivy-operator
 # - mirror.gcr.io/aquasec/trivy
 
-# infrastructure/database/mariadb, infrastructure/database/postgres
+# infrastructure/database/mariadb, infrastructure/database/postgres, infrastructure/database/valkey
 - dhi.io/mariadb
 - dhi.io/postgres
+- dhi.io/valkey
 - ghcr.io/sebastka/dbdump2s3  # common/dbdump2s3
 
 # infrastructure/monitoring/alloy
@@ -198,9 +198,6 @@
 
 # applications/dev/forgejo
 - code.forgejo.org/forgejo/forgejo
-
-# applications/dev/harbor
-# - goharbor/*
 
 # applications/dev/tlsrpt
 - ghcr.io/sebastka/tlsrpt

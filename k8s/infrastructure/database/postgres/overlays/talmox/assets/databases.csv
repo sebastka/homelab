@@ -5,8 +5,6 @@
 # locale    optional: default (the cluster's builtin C.UTF-8), or C (libc), for applications that
 #           check for it. Only applies when the database is created.
 #
-# From db02 (ansible host_vars). Not carried over: harbor-core (Harbor is in the repository, not
-# deployed), joplin, joplintranscribe, opentogethertube (no consumer).
 database,locale
 attic,default
 crowdsec,default

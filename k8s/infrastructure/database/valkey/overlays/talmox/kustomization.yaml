@@ -4,7 +4,11 @@ kind: Kustomization
 namespace: valkey
 
 # Each app's Valkey user (valkey-acl: users.acl) and database(s), one app per database (db=):
-#   1  searxng  applications/utils/searxng (its limiter and caches)
+#   0  ratelimit  infrastructure/network/envoy-gateway (Envoy Gateway's global rate limiter: no database choice, so 0,
+#                 its keys only: ratelimit:*, CACHE_KEY_PREFIX)
+#   1  searxng    applications/utils/searxng (its limiter and caches)
+#   2  authelia   infrastructure/auth/authelia (sessions)
+#   3  n8n        applications/utils/n8n (its queue)
 resources:
   - ../../base
   - PersistentVolumeClaim.yaml

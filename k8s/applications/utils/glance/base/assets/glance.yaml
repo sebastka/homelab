@@ -162,7 +162,6 @@ pages:
               # Applications
               ## dev
               # - Forgejo?
-              - goharbor/harbor-helm
               ## media
               - jellyfin/jellyfin
               - dyc3/opentogethertube

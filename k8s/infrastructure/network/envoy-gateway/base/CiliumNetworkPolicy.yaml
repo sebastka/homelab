@@ -1,5 +1,5 @@
 # Envoy Gateway: the controller, the proxies it deploys for the `default` and `internal` Gateways,
-# the global rate limiter and the CrowdSec bouncers. valkey has its own policy, in its component.
+# the global rate limiter and the CrowdSec bouncers. The shared Valkey (infrastructure/database/valkey) has its own.
 # Built from Hubble's view of the namespace's traffic. Metrics: allow-vmagent-scrape (cilium).
 ---
 apiVersion: cilium.io/v2
@@ -70,7 +70,7 @@ spec:
     - {fromEndpoints: [matchLabels: {app.kubernetes.io/name: envoy}], toPorts: [ports: [{port: '8081', protocol: TCP}]]}
   egress:
     - {toEndpoints: [matchLabels: {app.kubernetes.io/name: gateway-helm}], toPorts: [ports: [{port: '18001', protocol: TCP}]]}  # xDS
-    - {toEndpoints: [matchLabels: {app.kubernetes.io/name: valkey}], toPorts: [ports: [{port: '6379', protocol: TCP}]]}
+    - {toEndpoints: [{matchLabels: {k8s:io.kubernetes.pod.namespace: valkey, app.kubernetes.io/name: valkey, app.kubernetes.io/component: server}}], toPorts: [ports: [{port: '6379', protocol: TCP}]]}  # The shared Valkey
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy

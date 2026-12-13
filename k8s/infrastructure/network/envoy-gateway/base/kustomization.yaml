@@ -7,9 +7,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: envoy-gateway-system
 
-components:
-  - ../../../../common/valkey
-
 patches:
   # Fix missing namespace in resources created by the helm chart
   - target: {kind: (DaemonSet|Deployment|Service|ConfigMap|Secret|ServiceAccount|Job|HTTPRoute|ReferenceGrant), name: envoy-proxy-bouncer.*}
@@ -22,6 +19,7 @@ resources:
   - EnvoyProxy.yaml
   - GatewayClass.yaml
   - SealedSecret.crowdsec-secrets.yaml
+  - SealedSecret.envoy-gateway-valkey.yaml
   - GrafanaDashboard.crowdsec.yaml
   - SecurityPolicy.captcha.yaml
 

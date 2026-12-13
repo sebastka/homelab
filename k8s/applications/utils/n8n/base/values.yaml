@@ -116,5 +116,8 @@ database:
 
 redis:
   enabled: true
-  host: valkey
+  host: valkey.valkey.svc.cluster.local
   port: 6379
+  username: n8n
+  passwordSecret: {name: n8n-valkey, key: password}
+  database: 3
