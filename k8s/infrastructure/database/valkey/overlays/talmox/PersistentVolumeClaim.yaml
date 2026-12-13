@@ -1,0 +1,16 @@
+# Valkey's data (its append-only file). Create the Longhorn volume valkey-data-pv (longhorn-encrypted, 2 Gi) and its
+# PV before the first sync. Not backed up: what apps keep there is rebuilt or redone (sessions: log in again; queues,
+# caches, rate-limit counters).
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: valkey-data-pvc
+  namespace: valkey
+  labels:
+    app.kubernetes.io/name: valkey
+spec:
+  accessModes: [ReadWriteOncePod]
+  resources: {requests: {storage: 2Gi}}
+  storageClassName: longhorn-encrypted
+  volumeName: valkey-data-pv

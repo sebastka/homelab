@@ -1,0 +1,12 @@
+# Clients are allowed by namespace label: a consumer's Namespace gets karlsen.fr/valkey: 'true', and its own policy
+# an egress rule to this one (toEndpoints, namespace valkey, port 6379). Inside, each app has its own Valkey user,
+# limited to its own database(s): the overlay's valkey-acl.
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata: {name: allow-valkey, namespace: valkey}
+spec:
+  endpointSelector: {matchLabels: {app.kubernetes.io/name: valkey, app.kubernetes.io/component: server}}
+  ingress:
+    - {fromEndpoints: [matchLabels: {io.cilium.k8s.namespace.labels.karlsen.fr/valkey: 'true'}], toPorts: [ports: [{port: '6379', protocol: TCP}]]}  # Consumers
+  egress: []

@@ -7,8 +7,9 @@ metadata:
 spec:
   sourceRepos: [git@github.com:sebastka/homelab.git]
   destinations:
-    - { namespace: default, name: talmox }
-    - { namespace: mariadb, name: talmox }
+    - { namespace: default,  name: talmox }
+    - { namespace: mariadb,  name: talmox }
     - { namespace: postgres, name: talmox }
+    - { namespace: valkey,   name: talmox }
   clusterResourceWhitelist:
     - { group: "", kind: Namespace }

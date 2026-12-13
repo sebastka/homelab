@@ -1,0 +1,85 @@
+# The cluster's shared Valkey, as postgres and mariadb are its shared databases: one instance, persistent (append-only
+# file, synced every second, on the overlay's volume), not replicated (a replica only helps with Sentinel's failover;
+# Longhorn's replicas already let the pod restart elsewhere with its data).
+#
+# Isolation: Valkey's default user is off. Each app has a user of its own, with its own password and only its own
+# numbered database(s) (db=, Valkey 9+): the overlay's valkey-acl, loaded at start (--aclfile). One policy for all:
+# noeviction, as Authelia's sessions and n8n's queue must never be evicted; a write past maxmemory fails instead.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: valkey
+  namespace: valkey
+  labels:
+    app.kubernetes.io/name: valkey
+  annotations:
+    reloader.stakater.com/auto: 'true'
+spec:
+  strategy: {type: Recreate}  # Its volume attaches to one pod at a time
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: valkey
+      app.kubernetes.io/component: server
+      app.kubernetes.io/part-of: valkey
+      app.kubernetes.io/managed-by: kustomize
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: valkey
+        app.kubernetes.io/component: server
+        app.kubernetes.io/part-of: valkey
+        app.kubernetes.io/managed-by: kustomize
+    spec:
+      serviceAccountName: valkey
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: valkey
+          image: dhi.io/valkey:9.2.2-debian13@sha256:849f21b75b82660dc9a2612ef012e89beef4b80893b5599d25f27e2fee2c1d6b
+          args:
+            - --dir
+            - /data
+            - --appendonly
+            - 'yes'
+            - --appendfsync
+            - everysec
+            - --save
+            - ''
+            - --aclfile
+            - /mnt/users.acl
+            - --maxmemory
+            - 384mb
+            - --maxmemory-policy
+            - noeviction
+            - --protected-mode
+            - 'no'  # Authentication is on (no default user): reachable from other pods
+          env:
+            - {name: VALKEYCLI_AUTH, valueFrom: {secretKeyRef: {name: valkey-acl, key: admin-password}}}  # For maintenance: kubectl -n valkey exec deploy/valkey -- valkey-cli --user admin <command>
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {memory: 512Mi}
+            limits: {memory: 512Mi}  # maxmemory (data) plus the server's own and the append-only file's rewrites
+          ports:
+            - {name: valkey, protocol: TCP, containerPort: 6379}
+          lifecycle: {preStop: {exec: {command: [sleep, '10']}}}
+          startupProbe: {tcpSocket: {port: valkey}, periodSeconds: 5, failureThreshold: 60}  # Loading the append-only file
+          livenessProbe: {tcpSocket: {port: valkey}, periodSeconds: 30}
+          readinessProbe: {tcpSocket: {port: valkey}, periodSeconds: 10}
+          volumeMounts:
+            - {name: data-volume, mountPath: /data,          subPath: valkey-data, readOnly: false}
+            - {name: acl-volume,  mountPath: /mnt/users.acl, subPath: users.acl,   readOnly: true}
+      volumes:
+        - {name: data-volume, persistentVolumeClaim: {claimName: valkey-data-pvc}}
+        - {name: acl-volume,  secret: {secretName: valkey-acl}}
