@@ -19,7 +19,9 @@ helmCharts:
     includeCRDs: true
     valuesFile: values.yaml
 
-# The chart's webhook CA and certificate: ECDSA P-384, not cert-manager's default RSA-2048 (no chart value for them)
+# The chart's webhook CA and certificate: ECDSA P-384, not cert-manager's default RSA-2048 (no chart value for them).
+# A change to the CA's key reissues the CA and its leaf at once, and the leaf is signed by the old CA (2026-12-13).
+# Renew the leaf afterwards: cmctl renew -n monitoring victoria-metrics-operator-validation (the operator reloads it).
 patches:
   - target: {group: cert-manager.io, kind: Certificate, name: victoria-metrics-operator-(root-ca|validation)}
     patch: |-
