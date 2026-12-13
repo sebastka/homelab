@@ -57,7 +57,8 @@ vmalert:
 alertmanager:
   enabled: true
   spec:
-    image: {repository: docker.io/prom/alertmanager}
+    # Tag and digest pinned here: the chart's default lags Alertmanager's releases. Renovate updates it.
+    image: {repository: docker.io/prom/alertmanager, tag: 'v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36'}
     secrets: [alertmanager-ntfy]
     resources:
       requests: {memory: 64Mi}
@@ -190,3 +191,7 @@ prometheus-node-exporter:
       relabelings:
         - sourceLabels: [__meta_kubernetes_pod_node_name]
           targetLabel: node
+
+# Tag and digest pinned here: the subchart's appVersion lags kube-state-metrics' releases. Renovate updates it.
+kube-state-metrics:
+  image: {registry: registry.k8s.io, repository: kube-state-metrics/kube-state-metrics, tag: 'v2.21.0@sha256:f087de8d12aa88c73469aaec9e72371c299bab95ee662144ba7a31ce848b0b47'}

@@ -6,6 +6,10 @@
 # https://docs.crowdsec.net/docs/next/appsec/quickstart/envoy-gateway
 ---
 
+# Agent, LAPI and AppSec. Pinned here rather than through the chart's appVersion, which lags CrowdSec's releases.
+# Renovate updates it.
+image: {repository: docker.io/crowdsecurity/crowdsec, tag: 'v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42'}
+
 container_runtime: containerd
 
 # The LAPI secret and registration token, from our SealedSecret. Left to the chart, they come from

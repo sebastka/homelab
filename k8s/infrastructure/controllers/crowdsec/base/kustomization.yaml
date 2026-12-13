@@ -44,7 +44,6 @@ patches:
           capabilities: {drop: [ALL]}
 
 images:
-  - {name: crowdsecurity/crowdsec, newName: docker.io/crowdsecurity/crowdsec}
   - {name: curlimages/curl, newName: docker.io/alpine/curl, newTag: 8.23.0, digest: sha256:8692f68b4ecf2fdbf2b07cf17ba114702cfdceb1b374c9973ca8f0e6ced13d37}
 
 generatorOptions:

@@ -200,6 +200,12 @@
       "versioning": "regex:^(?<major>\\d{4})(?<minor>\\d{2})(?<patch>\\d{2})-(?<build>\\d{6})$"
     },
     {
+      "description": "qBittorrent's tags are <version>-<image revision> (5.3.0-2): docker versioning takes the revision for a variant suffix, so 5.3.1-1 never counted as an update of 5.3.0-2",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/qbittorrentofficial/qbittorrent-nox"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<build>\\d+)$"
+    },
+    {
       "description": "A PostgreSQL major needs a pg_upgrade or a dump and restore, not an image bump: the Deployment pins PGDATA to the major (database/postgres), so the new image would refuse the data directory. The PR only opens once approved on the Dependency Dashboard",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["dhi.io/postgres"],

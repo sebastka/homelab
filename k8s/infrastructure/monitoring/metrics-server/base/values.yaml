@@ -2,6 +2,9 @@
 # https://artifacthub.io/packages/helm/metrics-server/metrics-server?modal=values
 ---
 
+# Pinned here rather than through the chart's appVersion, which lags metrics-server's releases. Renovate updates it.
+image: {repository: registry.k8s.io/metrics-server/metrics-server, tag: 'v0.9.1@sha256:9b0ba1926e1d3089673f45461c3c1416109dea33b3ba3434048defd380df329b'}
+
 # The kubelets' serving certificates are signed by the cluster CA, for their node IP (InternalIP, the chart's preferred address type):
 # talos/clusters/talmox/all/12-kubelet.yaml, serverTLSBootstrap
 args:
