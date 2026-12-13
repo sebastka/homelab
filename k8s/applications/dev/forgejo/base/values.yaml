@@ -4,6 +4,13 @@
 
 replicaCount: 1
 
+# Restarted by Reloader when one of its SealedSecrets changes: its init container only renders app.ini at start, so a
+# resealed forgejo-appini otherwise needs a manual restart. The chart's own Secrets restart it already (its checksum
+# annotations): naming only these avoids a second restart on every values change.
+deployment:
+  annotations:
+    secret.reloader.stakater.com/reload: forgejo-appini,forgejo-gpg,authelia-secrets
+
 # Forgejo's own image, pinned here rather than through the chart's appVersion, so its releases arrive without waiting
 # for a chart release. Tag and digest: Renovate (renovate.json, the fullOverride custom manager). The full reference
 # replaces the chart's, which appends -rootless itself; rootless keeps the chart's rootless settings.
