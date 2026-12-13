@@ -28,6 +28,7 @@ spec:
     spec:
       serviceAccountName: qbittorrent
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532  # The image's user (Docker Hardened Images: nonroot)

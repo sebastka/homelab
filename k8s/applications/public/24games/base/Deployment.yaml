@@ -26,6 +26,7 @@ spec:
     spec:
       serviceAccount: 24games
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000  # The image's user (Docker Hardened Images' node)

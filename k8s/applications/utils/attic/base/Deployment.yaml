@@ -26,6 +26,7 @@ spec:
     spec:
       serviceAccountName: attic
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532

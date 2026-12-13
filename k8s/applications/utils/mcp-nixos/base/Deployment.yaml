@@ -24,6 +24,7 @@ spec:
     spec:
       serviceAccount: mcp-nixos
       automountServiceAccountToken: false
+      enableServiceLinks: false
       # The image (built with Nix) sets no user: runs as root otherwise
       securityContext:
         runAsNonRoot: true

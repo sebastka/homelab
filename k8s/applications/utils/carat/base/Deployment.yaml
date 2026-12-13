@@ -26,6 +26,7 @@ spec:
     spec:
       serviceAccountName: carat
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

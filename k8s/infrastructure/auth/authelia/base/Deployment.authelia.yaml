@@ -29,6 +29,7 @@ spec:
         app.kubernetes.io/managed-by: kustomize
     spec:
       serviceAccountName: authelia
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 65534

@@ -28,6 +28,7 @@ spec:
     spec:
       serviceAccount: searxng
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 977

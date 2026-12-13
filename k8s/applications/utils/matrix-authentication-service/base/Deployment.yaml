@@ -29,6 +29,7 @@ spec:
     spec:
       serviceAccountName: matrix-authentication-service
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 991

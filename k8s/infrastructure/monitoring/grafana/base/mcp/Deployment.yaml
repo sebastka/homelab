@@ -28,6 +28,7 @@ spec:
     spec:
       serviceAccountName: mcp-grafana
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000  # mcp-grafana, by name in the image

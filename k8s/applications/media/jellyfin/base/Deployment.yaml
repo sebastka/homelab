@@ -28,6 +28,7 @@ spec:
     spec:
       serviceAccountName: jellyfin
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 2501

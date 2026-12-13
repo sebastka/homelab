@@ -28,6 +28,7 @@ spec:
     spec:
       serviceAccountName: light-ldap
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1001

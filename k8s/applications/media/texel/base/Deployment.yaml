@@ -26,6 +26,7 @@ spec:
     spec:
       serviceAccountName: texel
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532  # The image's user (distroless static: nonroot)

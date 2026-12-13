@@ -32,6 +32,7 @@ spec:
       terminationGracePeriodSeconds: 120  # Time for mariadbd to shut down cleanly
       serviceAccountName: mariadb
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532

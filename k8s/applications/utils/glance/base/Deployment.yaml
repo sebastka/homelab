@@ -28,6 +28,7 @@ spec:
     spec:
       serviceAccountName: glance
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532

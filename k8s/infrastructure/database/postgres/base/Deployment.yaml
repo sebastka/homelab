@@ -32,6 +32,7 @@ spec:
       terminationGracePeriodSeconds: 120  # Time for the shutdown checkpoint
       serviceAccountName: postgres
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 70
