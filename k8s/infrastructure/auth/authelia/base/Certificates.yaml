@@ -1,5 +1,3 @@
-# cmctl -n authelia approve jwk-ecdsa-1
-# cmctl -n authelia approve jwk-rsa-1
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate

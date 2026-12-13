@@ -1,31 +1,24 @@
 # Bootstrap
 
-1. Install CRDs:
-  - `kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-community/helm-charts/refs/heads/main/charts/kube-prometheus-stack/charts/crds/crds/crd-servicemonitors.yaml`
-  - `kubectl apply --server-side -f https://github.com/grafana/grafana-operator/releases/download/v5.22.2/crds.yaml`
-  - Gateway API ([See Envoy Compatibility Matrix](https://gateway.envoyproxy.io/news/releases/matrix/)): `kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.4.1/experimental-install.yaml`
-2. Install Cilium:
-  - `kustomize build --enable-helm infrastructure/network/cilium | kubectl apply --server-side -f -`
-  - `kubectl apply --server-side -f infrastructure/network/cilium/CiliumL2AnnouncementPolicy.yaml -f infrastructure/network/cilium/CiliumLoadBalancerIPPool.yaml`
-3. Install Envoy Gateway:
-  - `kustomize build --enable-helm infrastructure/network/envoy-gateway | kubectl apply --server-side -f -`
-  - `kubectl apply --server-side -f infrastructure/network/envoy-gateway/EnvoyProxy.yaml -f infrastructure/network/envoy-gateway/GatewayClass.yaml`
-4. Install Sealed Secrets:
-  - `kubectl apply --server-side -f infrastructure/controllers/sealed-secrets/Namespace.yaml -f infrastructure/controllers/sealed-secrets/Secret.certs.yaml`
-  - `kustomize build --enable-helm infrastructure/controllers/sealed-secrets | kubectl apply --server-side -f -`
-5. Install cert-manager and trust-manager:
-  - `kustomize build --enable-helm infrastructure/controllers/cert-manager | kubectl apply --server-side -f -`
-  - `kubectl apply --server-side -f infrastructure/controllers/cert-manager/ClusterIssuer.le.yaml`
-  - `cmctl -n cert-manager approve trust-manager-1`
-  - `cmctl -n cert-manager approve trust-domain-root-ca-1`
-6. Set up Gateway:
-  - (Optional: restore saved certificates) `kubectl apply --server-side -f infrastructure/network/gateway/Namespace.yaml; for f in infrastructure/network/gateway/Secret.*-certificate.yaml; do kubectl apply --server-side -f "$f"; done`
-  - `kubectl apply --server-side -k infrastructure/network/gateway`
-7. Install ArgoCD:
-  - `kustomize build --enable-helm infrastructure/controllers/argocd | kubectl apply --server-side -f -`
-8.  Deploy infrastructure and applications:
-  - `kubectl apply --server-side -k infrastructure`
-  - `kubectl apply --server-side -k sets`
+Only what Argo CD needs to start is installed by hand; Argo CD then deploys everything else, these components included, from `infrastructure/*/*/overlays/talmox` and `applications/*/*/overlays/talmox`. Run the commands from this directory. `--load-restrictor LoadRestrictionsNone` lets an overlay read its base's values files, as Argo CD does.
+
+1. The Talos cluster: `./bootstrap.sh talmox full` in `../talos` (see its README). It also writes the kubeconfig and the Sealed Secrets keypair (`seal.crt`, `seal.key`) to `$XDG_CONFIG_HOME/kube/talmox/`. The nodes stay NotReady until Cilium runs: Talos installs no CNI and no kube-proxy (`talos/clusters/talmox/all/10-cilium.yaml`).
+2. The Gateway API CRDs, before Cilium (its `gatewayAPI` support only starts if they exist). The ones Envoy Gateway's chart bundles, which Argo CD manages afterwards:
+   - `kustomize build --enable-helm --load-restrictor LoadRestrictionsNone infrastructure/network/envoy-gateway/overlays/talmox | yq 'select(.kind == "CustomResourceDefinition" and .spec.group == "gateway.networking.k8s.io")' | kubectl apply --server-side -f -`
+3. Cilium, applied twice: Cilium registers its own CRDs once running, so the first pass rejects the Cilium policies and pools. Missing kinds from components that aren't installed yet (ServiceMonitor, Certificate, VMRule, GrafanaDashboard) are expected: Argo CD applies them later.
+   - `kustomize build --enable-helm --load-restrictor LoadRestrictionsNone infrastructure/network/cilium/overlays/talmox | kubectl apply --server-side -f -`
+   - `kubectl -n kube-system rollout status daemonset/cilium`, then the same `kustomize build ... | kubectl apply` again
+4. Sealed Secrets, with the cluster's keypair, so the SealedSecrets in this repo decrypt (Argo CD's repository credentials among them). The key goes in before the controller starts, or it generates a new one:
+   - `kubectl apply --server-side -f infrastructure/controllers/sealed-secrets/base/Namespace.yaml`
+   - `kubectl -n sealed-secrets create secret tls sealed-secrets-key --cert="$XDG_CONFIG_HOME/kube/talmox/seal.crt" --key="$XDG_CONFIG_HOME/kube/talmox/seal.key"`
+   - `kubectl -n sealed-secrets label secret sealed-secrets-key sealedsecrets.bitnami.com/sealed-secrets-key=active`
+   - `kustomize build --enable-helm --load-restrictor LoadRestrictionsNone infrastructure/controllers/sealed-secrets/overlays/talmox | kubectl apply --server-side -f -`
+   - `kubectl -n sealed-secrets rollout status deployment/sealed-secrets-controller`
+5. Argo CD (its GrafanaDashboard is rejected until grafana-operator runs: expected):
+   - `kustomize build --enable-helm --load-restrictor LoadRestrictionsNone infrastructure/controllers/argocd/overlays/talmox | kubectl apply --server-side -f -`
+   - `kubectl -n argocd get secret repo-creds` must exist (unsealed), or Argo CD can't read this repository
+6. The app of apps: `kubectl apply --server-side -k sets`. Argo CD deploys `infrastructure` and `applications`, whose ApplicationSets create one Application per overlay. Applications whose CRDs don't exist yet retry until another one installs them (cert-manager, the Prometheus operator CRDs, grafana-operator, ...).
+   - Nothing to approve for cert-manager: no approver-policy is installed, so it approves its own CertificateRequests.
 
 # Cheat sheet
 
