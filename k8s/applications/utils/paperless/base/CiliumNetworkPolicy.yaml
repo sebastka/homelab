@@ -1,4 +1,4 @@
-# On top of the chart's (ciliumNetworkPolicy.enabled in values.yaml): paperless to Valkey, Tika and
+# On top of the chart's (ciliumNetworkPolicy.enabled in values.yaml): paperless to Tika and
 # Gotenberg, tessdata's downloads, and those components' ingress from paperless only. Cilium allows the
 # union of every policy selecting an endpoint, so this one only adds what is specific to this cluster.
 ---
@@ -14,6 +14,7 @@ spec:
   egress:
     - {toEndpoints: [{matchLabels: {k8s:io.kubernetes.pod.namespace: envoy-gateway-system}}], toPorts: [ports: [{port: '10443', protocol: TCP}]]}  # Needed for OIDC / Authelia
     - {toEndpoints: [matchLabels: {k8s:io.kubernetes.pod.namespace: postgres, app.kubernetes.io/name: postgres, app.kubernetes.io/component: server}], toPorts: [ports: [{port: '5432', protocol: TCP}]]}
+    - {toEndpoints: [{matchLabels: {k8s:io.kubernetes.pod.namespace: valkey, app.kubernetes.io/name: valkey, app.kubernetes.io/component: server}}], toPorts: [ports: [{port: '6379', protocol: TCP}]]}  # The shared Valkey (broker)
     - {toFQDNs: [matchName: imap.domeneshop.no], toPorts: [ports: [{port: '993', protocol: TCP}]]}
     - {toFQDNs: [matchName: smtp.domeneshop.no], toPorts: [ports: [{port: '465', protocol: TCP}]]}
     - {toFQDNs: [{matchName: api.github.com}], toPorts: [ports: [{port: '443', protocol: TCP}]]}

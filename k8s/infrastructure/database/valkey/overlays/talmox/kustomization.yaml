@@ -9,6 +9,7 @@ namespace: valkey
 #   1  searxng    applications/utils/searxng (its limiter and caches)
 #   2  authelia   infrastructure/auth/authelia (sessions)
 #   3  n8n        applications/utils/n8n (its queue)
+#   4  paperless  applications/utils/paperless (Celery's broker)
 resources:
   - ../../base
   - PersistentVolumeClaim.yaml

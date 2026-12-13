@@ -80,8 +80,10 @@ paperless:
 persistence:
   existingClaim: paperless-data-pvc  # Longhorn-encrypted, Velero-backed: in PersistentVolumeClaim.yaml
 
+# Paperless's broker: the shared Valkey (infrastructure/database/valkey), its user and database 4. PAPERLESS_REDIS, with
+# credentials, in paperless-secrets (the overlay's)
 valkey:
-  image: {repository: valkey, tag: pinned-in-common-images}  # dhi.io/valkey, pinned in common/images
+  enabled: false
 
 # Paperless to its components, and their ingress from paperless only. The gateway, the database, mail
 # and Gemini: CiliumNetworkPolicy.yaml
