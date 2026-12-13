@@ -62,8 +62,9 @@
       "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}"
     },
     {
+      "description": "Forgejo's Helm chart, published as Forgejo releases on code.forgejo.org. The path is the base's: an older one (before base/ and overlays/) left the chart untracked",
       "customType": "regex",
-      "managerFilePatterns": ["k8s/applications/dev/forgejo/kustomization\\.yaml"],
+      "managerFilePatterns": ["/(^|/)applications/dev/forgejo/base/kustomization\\.yaml$/"],
       "matchStrings": ["version:\\s*(?<currentValue>[^\\s#]+)"],
       "datasourceTemplate": "gitea-releases",
       "depNameTemplate": "forgejo-helm/forgejo-helm",
