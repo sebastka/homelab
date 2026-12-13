@@ -49,11 +49,13 @@ jobs:
           # Both greps exit 1 when nothing matches, which here means "this PR changes
           # no images" — a normal result, not an error. Without the guards, `set -e`
           # plus `pipefail` fails the job on every PR that touches no k8s image.
+          # A YAML anchor before the reference (`image: &image <ref>`) is dropped, and an alias
+          # (`image: *image`) skipped: the reference it points to is on the anchor's line.
           git diff --unified=0 "$BASE_SHA" HEAD -- k8s \
             | { grep -E '^\+[[:space:]]*image:[[:space:]]*\S' || true; } \
-            | sed -E 's/^\+[[:space:]]*image:[[:space:]]*//; s/[[:space:]].*$//' \
+            | sed -E 's/^\+[[:space:]]*image:[[:space:]]*//; s/^&[^[:space:]]+[[:space:]]+//; s/[[:space:]].*$//' \
             | tr -d '\042\047' \
-            | { grep -Ev '[{}$]|^$' || true; } \
+            | { grep -Ev '[{}$*]|^&|^$' || true; } \
             | sort -u > images.txt
 
           echo 'Images to scan:'
@@ -86,9 +88,13 @@ jobs:
       # Trivy reads ~/.docker/config.json, so an optional Docker Hub login lifts the
       # anonymous pull-rate limit that shared Actions runners regularly hit. No-op
       # until a DOCKERHUB_TOKEN secret exists on the repo.
+      # dhi.io too: Docker Hardened Images (dhi.io/valkey, nginx, postgres, ...) take the same
+      # Docker Hub credentials, and refuse anonymous pulls (401).
       - name: Log in to Docker Hub
         if: env.DOCKERHUB_TOKEN != ''
-        run: echo "$DOCKERHUB_TOKEN" | docker login docker.io -u "$DOCKERHUB_USERNAME" --password-stdin
+        run: |
+          echo "$DOCKERHUB_TOKEN" | docker login docker.io -u "$DOCKERHUB_USERNAME" --password-stdin
+          echo "$DOCKERHUB_TOKEN" | docker login dhi.io -u "$DOCKERHUB_USERNAME" --password-stdin
 
       # Reporting only: this job is deliberately outside `CI gate`'s `needs`, so a
       # finding surfaces in the run log without blocking the merge. These images are
