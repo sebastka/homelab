@@ -167,11 +167,6 @@
       "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d{1,2})\\.(?<patch>\\d{1,2})-(?<build>[a-f0-9]+)$"
     },
     {
-      "description": "Images whose version is the placeholder pinned-in-common-images are pinned by common/images (kustomize images: name, tag and digest), which Renovate tracks there. E.g. Argo CD's chart Redis, set to valkey in its values",
-      "matchCurrentValue": "pinned-in-common-images",
-      "enabled": false
-    },
-    {
       "description": "Zabbix tags put the variant first (alpine-7.4.9), which docker versioning cannot parse: Renovate detected the images but never proposed an update",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["docker.io/zabbix/zabbix-server-pgsql", "docker.io/zabbix/zabbix-web-nginx-pgsql"],
