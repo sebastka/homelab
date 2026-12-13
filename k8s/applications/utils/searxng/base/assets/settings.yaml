@@ -1,12 +1,18 @@
 # https://docs.searxng.org/admin/settings/settings.html#settings-use-default-settings
 # https://github.com/searxng/searxng/blob/master/searx/settings.yml
 ---
-use_default_settings: true
+use_default_settings:
+  engines:
+    remove:
+      - torch  # A Tor .onion search: needs a Tor proxy (outgoing.using_tor_proxy), which this instance has none of
 
 general:
   debug: false
   enable_metrics: false
   open_metrics: ''
+  # How to reach this instance's operator: sent in the User-Agent to Wikipedia, Wikidata and OpenStreetMap, whose
+  # usage policies require it (without it, SearXNG doesn't load those engines), and shown in the footer
+  contact_url: https://www.karlsen.fr
 
 search:
   safe_search: 0
