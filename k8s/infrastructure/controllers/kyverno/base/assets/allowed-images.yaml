@@ -79,6 +79,9 @@
 - quay.io/kubevirt/virt-template-controller
 - quay.io/kubevirt/sidecar-shim
 
+# infrastructure/controllers/kubelet-csr-approver
+- ghcr.io/postfinance/kubelet-csr-approver
+
 # infrastructure/controllers/kyverno
 - reg.kyverno.io/kyverno/kyverno-cli
 - reg.kyverno.io/kyverno/kyvernopre

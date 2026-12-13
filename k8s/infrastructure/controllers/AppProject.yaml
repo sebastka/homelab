@@ -16,6 +16,7 @@ spec:
     - {namespace: cert-manager,         name: talmox}
     - {namespace: crowdsec,             name: talmox}
     - {namespace: intel-device-plugins, name: talmox}
+    - {namespace: kubelet-csr-approver, name: talmox}
     - {namespace: kubevirt,             name: talmox}
     - {namespace: kyverno,              name: talmox}
     - {namespace: nfd,                  name: talmox}

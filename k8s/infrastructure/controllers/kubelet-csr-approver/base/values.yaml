@@ -1,0 +1,32 @@
+# https://github.com/postfinance/kubelet-csr-approver/blob/main/charts/kubelet-csr-approver/values.yaml
+# https://github.com/postfinance/kubelet-csr-approver#which-verifications-do-we-put-in-place-
+#
+# Approves the kubelets' serving certificate requests (signer kubernetes.io/kubelet-serving), which Kubernetes never
+# approves by itself; kube-controller-manager then signs them with the cluster's Kubernetes CA. The kubelets ask for
+# them because of serverTLSBootstrap (talos/clusters/talmox/all/12-kubelet.yaml), so kube-apiserver, metrics-server and
+# VictoriaMetrics can verify the kubelets instead of trusting any certificate. Renewed by the kubelets before they
+# expire (a year); if this approver is down for that long, KubeletServerCertificateExpiration fires first.
+---
+
+# A request is approved only if it comes from a node (system:node:<name>), for at most one DNS name, prefixed by that
+# node's name and matching providerRegex, and IP addresses within providerIpPrefixes.
+# The nodes' names: hera, hestia and dike, a single DNS label each (HostnameConfig auto: stable), so no dots allowed.
+providerRegex: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+# The nodes' InternalIPs (192.168.0.40, .50, .60)
+providerIpPrefixes: [192.168.0.0/24]
+# The bare node names don't resolve in the cluster: IP addresses are checked against providerIpPrefixes only
+bypassDnsResolution: true
+
+image: {repository: ghcr.io/postfinance/kubelet-csr-approver, tag: 'v1.2.16@sha256:3a09df2f9e1e628863fccbe5479e63b11bbc1f411c82134ee975778e1a25b5e6'}
+
+# One replica: a few minutes without it only delay a renewal
+replicas: 1
+leaderElection: false
+
+# Alerts come from the kubelets' own certificate metrics (KubeletServerCertificateExpiration, ...RenewalErrors)
+metrics: {enable: false}
+
+# cpu: null drops the chart's default CPU requests and limits, as in our other apps
+resources:
+  requests: {cpu: null, memory: 64Mi}
+  limits: {cpu: null, memory: 128Mi}

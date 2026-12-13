@@ -1,4 +1,9 @@
 # Lower kubelet image GC thresholds so unused layers are pruned before disk
+#
+# serverTLSBootstrap: the kubelet's serving certificate (port 10250) is requested from the cluster (signer
+# kubernetes.io/kubelet-serving) instead of self-signed, so it is signed by the Kubernetes CA and its clients can verify
+# it. kubelet-csr-approver (k8s/infrastructure/controllers/kubelet-csr-approver) approves the requests: deploy it first,
+# or the kubelet waits for a certificate (and kubectl logs/exec fail) until it does.
 ---
 apiVersion: v1alpha1
 kind: KubeletConfig
@@ -8,3 +13,4 @@ config:
   imageMaximumGCAge: 48h            # default: 0s (disabled)
   nodeStatusUpdateFrequency: 20s    # default: 10s
   syncFrequency: 3m                 # default: 1m
+  serverTLSBootstrap: true          # default: false (self-signed)
