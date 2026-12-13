@@ -7,4 +7,4 @@ resources:
   - SealedSecret.lldap-secrets.yaml
   - SealedSecret.bootstrap-secrets.yaml
   - HTTPRoute.yaml
-  - TCPRoute.yaml
+  - TLSRoute.yaml

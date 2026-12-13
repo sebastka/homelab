@@ -1,3 +1,4 @@
+# Plain LDAP (389), if its listener is ever uncommented: a TCP listener, so a TCPRoute
 # ---
 # apiVersion: gateway.networking.k8s.io/v1
 # kind: TCPRoute
@@ -10,13 +11,17 @@
 #   rules:
 #     - backendRefs: [{name: light-ldap, kind: Service, port: 389}]
 ---
+# LDAPS on the default Gateway (listener ldaps: TLS passthrough, ldap.karlsen.fr:636), LLDAP's own certificate. A TLS
+# listener only accepts TLSRoutes: as a TCPRoute, Envoy Gateway rejected it (NotAllowedByListeners, 2026-12-13). No
+# SecurityPolicy of its own: the Gateway's default deny keeps it to the LAN.
 apiVersion: gateway.networking.k8s.io/v1
-kind: TCPRoute
+kind: TLSRoute
 metadata:
   name: ldaps
   namespace: light-ldap
 spec:
   parentRefs:
     - {namespace: gateway, name: default, sectionName: ldaps}
+  hostnames: [ldap.karlsen.fr]
   rules:
     - backendRefs: [{name: light-ldap, kind: Service, port: 636}]
