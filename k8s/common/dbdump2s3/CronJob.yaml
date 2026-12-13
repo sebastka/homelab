@@ -43,7 +43,7 @@ spec:
           containers:
             - name: backup
               # Dockerfile: https://github.com/sebastka/containers/tree/main/apps/dbdump2s3
-              image: ghcr.io/sebastka/dbdump2s3:2026.12.6@sha256:2e4b10ef4fc3955a978cca37e3835772f38d9757691aafc6c0ec4cfa3c003e1e
+              image: ghcr.io/sebastka/dbdump2s3:2026.12.13@sha256:79987b7c5e5f204d39f16fd3ac2c9ffd4c41eb201c069097130a14ba27579ada
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
