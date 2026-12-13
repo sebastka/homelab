@@ -6,6 +6,10 @@ namespace: intel-device-plugins
 # Do not deploy webhooks for devices that are not present in the cluster.
 # We only want the GPU plugin webhooks.
 patches:
+  # The chart's webhook certificate: ECDSA P-384, not cert-manager's default RSA-2048 (no chart value for it)
+  - target: {group: cert-manager.io, kind: Certificate, name: inteldeviceplugins-serving-cert}
+    patch: |-
+      - {op: add, path: /spec/privateKey, value: {algorithm: ECDSA, size: 384}}
   - target:
       group: admissionregistration.k8s.io
       version: v1

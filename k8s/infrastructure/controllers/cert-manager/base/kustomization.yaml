@@ -33,3 +33,10 @@ helmCharts:
     namespace: cert-manager
     includeCRDs: true
     valuesFile: values.trust-manager.yaml
+
+# The chart's webhook certificate: ECDSA P-384, not cert-manager's default RSA-2048 (no chart value for it)
+patches:
+  - target: {group: cert-manager.io, kind: Certificate, name: trust-manager}
+    patch: |-
+      - {op: add, path: /spec/privateKey/algorithm, value: ECDSA}
+      - {op: add, path: /spec/privateKey/size, value: 384}

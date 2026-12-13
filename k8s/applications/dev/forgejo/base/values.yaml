@@ -102,6 +102,9 @@ gitea:
       START_SSH_SERVER: 'true'
       SSH_SERVER_USE_PROXY_PROTOCOL: 'false'
       SSH_CREATE_AUTHORIZED_KEYS_FILE: 'true'
+      SSH_SERVER_KEY_EXCHANGES: mlkem768x25519-sha256
+      SSH_SERVER_CIPHERS: chacha20-poly1305@openssh.com, aes256-gcm@openssh.com
+      SSH_SERVER_MACS: hmac-sha2-256-etm@openssh.com
     database:
       DB_TYPE: mysql
       HOST: mariadb.mariadb.svc.cluster.local

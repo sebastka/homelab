@@ -138,7 +138,10 @@ hubble:
   enabled: true
   # cert-manager issues and rotates the Hubble certs; no pinned cilium-ca needed.
   tls:
-    auto: {method: certmanager, certManagerIssuerRef: {group: cert-manager.io, kind: ClusterIssuer, name: cluster-root-ca}}
+    auto:
+      method: certmanager
+      certManagerIssuerRef: {group: cert-manager.io, kind: ClusterIssuer, name: cluster-root-ca}
+      privateKey: {algorithm: ECDSA, size: 384}  # The chart's default: RSA-2048
   metrics:
     enabled:
       - dns

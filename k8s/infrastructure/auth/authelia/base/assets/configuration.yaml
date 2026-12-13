@@ -163,14 +163,15 @@ notifier:
 identity_providers:
   oidc:
     # hmac_secret: AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET
+    # Every client's ID tokens: ES384 (P-384). The RS256 key (RSA-4096) stays only because Authelia requires one.
     jwks:
       - key_id: default
         algorithm: RS256
         use: sig
         key: {{ secret "/secrets/jwk-rsa/tls.key" | mindent 10 "|" | msquote }}
         certificate_chain: {{ secret "/secrets/jwk-rsa/tls.crt" | mindent 10 "|" | msquote }}
-      - key_id: ecdsa256
-        algorithm: ES256
+      - key_id: ecdsa384
+        algorithm: ES384
         use: sig
         key: {{ secret "/secrets/jwk-ecdsa/tls.key" | mindent 10 "|" | msquote }}
         certificate_chain: {{ secret "/secrets/jwk-ecdsa/tls.crt" | mindent 10 "|" | msquote }}
@@ -225,7 +226,7 @@ identity_providers:
         grant_types: [authorization_code]
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
-        id_token_signed_response_alg: ES256
+        id_token_signed_response_alg: ES384
         token_endpoint_auth_method: client_secret_basic
 
       - client_id: envoy
@@ -252,7 +253,7 @@ identity_providers:
         grant_types: [authorization_code]
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
-        id_token_signed_response_alg: ES256
+        id_token_signed_response_alg: ES384
         token_endpoint_auth_method: client_secret_basic
 
       - client_id: forgejo
@@ -270,7 +271,7 @@ identity_providers:
         grant_types: [authorization_code]
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
-        id_token_signed_response_alg: ES256
+        id_token_signed_response_alg: ES384
         token_endpoint_auth_method: client_secret_basic
 
       - client_id: grafana
@@ -288,7 +289,7 @@ identity_providers:
         grant_types: [authorization_code]
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
-        id_token_signed_response_alg: ES256
+        id_token_signed_response_alg: ES384
         token_endpoint_auth_method: client_secret_basic
 
       - client_id: ferrocine
@@ -306,7 +307,7 @@ identity_providers:
         grant_types: [authorization_code]
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
-        id_token_signed_response_alg: ES256
+        id_token_signed_response_alg: ES384
         token_endpoint_auth_method: client_secret_basic
 
       - client_id: texel
@@ -324,7 +325,7 @@ identity_providers:
         grant_types: [authorization_code]
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
-        id_token_signed_response_alg: ES256
+        id_token_signed_response_alg: ES384
         token_endpoint_auth_method: client_secret_basic
 
       - client_id: kube_login
@@ -342,7 +343,7 @@ identity_providers:
         grant_types: [authorization_code]
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
-        id_token_signed_response_alg: RS256
+        id_token_signed_response_alg: ES384
         token_endpoint_auth_method: none
 
       - client_id: paperless
@@ -360,7 +361,7 @@ identity_providers:
         grant_types: [authorization_code]
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
-        id_token_signed_response_alg: ES256
+        id_token_signed_response_alg: ES384
         token_endpoint_auth_method: client_secret_basic
 
         # https://github.com/sebastka/mailwatch - groups are read from the ID token and userinfo
@@ -378,7 +379,7 @@ identity_providers:
         grant_types: [authorization_code]
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
-        id_token_signed_response_alg: ES256
+        id_token_signed_response_alg: ES384
         token_endpoint_auth_method: client_secret_basic
 
         # https://element-hq.github.io/matrix-authentication-service/setup/sso.html#general-configuration
@@ -397,7 +398,7 @@ identity_providers:
         grant_types: [authorization_code]
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
-        id_token_signed_response_alg: ES256
+        id_token_signed_response_alg: ES384
         token_endpoint_auth_method: client_secret_basic
 
       - client_id: step-ca
@@ -414,7 +415,7 @@ identity_providers:
         grant_types: [authorization_code]
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
-        id_token_signed_response_alg: ES256
+        id_token_signed_response_alg: ES384
         token_endpoint_auth_method: none
 
       - client_id: tailscale
@@ -432,7 +433,7 @@ identity_providers:
         grant_types: [authorization_code]
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
-        id_token_signed_response_alg: ES256
+        id_token_signed_response_alg: ES384
         token_endpoint_auth_method: client_secret_basic
 
         # https://github.com/sebastka/tlsrpt - groups are read from the ID token and userinfo
@@ -450,7 +451,7 @@ identity_providers:
         grant_types: [authorization_code]
         access_token_signed_response_alg: none
         userinfo_signed_response_alg: none
-        id_token_signed_response_alg: ES256
+        id_token_signed_response_alg: ES384
         token_endpoint_auth_method: client_secret_basic
   # yamllint enable rule:braces
 

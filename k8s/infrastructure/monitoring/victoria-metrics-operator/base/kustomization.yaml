@@ -18,3 +18,9 @@ helmCharts:
     namespace: monitoring
     includeCRDs: true
     valuesFile: values.yaml
+
+# The chart's webhook CA and certificate: ECDSA P-384, not cert-manager's default RSA-2048 (no chart value for them)
+patches:
+  - target: {group: cert-manager.io, kind: Certificate, name: victoria-metrics-operator-(root-ca|validation)}
+    patch: |-
+      - {op: add, path: /spec/privateKey, value: {algorithm: ECDSA, size: 384}}

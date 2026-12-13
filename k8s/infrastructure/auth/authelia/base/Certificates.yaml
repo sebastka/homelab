@@ -12,9 +12,9 @@ spec:
   # commonName:
   dnsNames: [auth.karlsen.fr]
   # subject: {}
-  privateKey: {algorithm: ECDSA, size: 256, encoding: PKCS8}
+  privateKey: {algorithm: ECDSA, size: 384, encoding: PKCS8}
   issuerRef: {group: cert-manager.io, kind: ClusterIssuer, name: cloudflare-dns01-issuer}
-  usages: [digital signature, key encipherment]
+  usages: [digital signature]
   # duration:
   # renewBefore:
 ---
@@ -29,7 +29,7 @@ spec:
   # commonName:
   dnsNames: [auth.karlsen.fr]
   # subject: {}
-  privateKey: {algorithm: RSA, size: 2048, encoding: PKCS8}
+  privateKey: {algorithm: RSA, size: 4096, encoding: PKCS8}
   issuerRef: {group: cert-manager.io, kind: ClusterIssuer, name: cloudflare-dns01-issuer}
   usages: [digital signature, key encipherment]
   # duration:
