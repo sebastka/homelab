@@ -1,0 +1,26 @@
+# Longhorn alerts (VictoriaMetrics' operator turns this into a VMRule), on the chart's metrics (values.yaml: metrics).
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: longhorn
+  namespace: longhorn-system
+spec:
+  groups:
+    - name: longhorn
+      rules:
+        # Snapshots piling up: a volume's actual size counts its snapshots' data too. ~250 GB had built up unnoticed
+        # (2026-11, system snapshots of replica rebuilds); the weekly snapshot-cleanup (RecurringJob.snapshot-cleanup.yaml)
+        # now purges them, but not on detached volumes such as the CI runners' Nix stores. Each night's Velero snapshot
+        # legitimately adds up to a day's changes, hence 1.5 and a day.
+        - alert: LonghornVolumeActualSizeHigh
+          expr: |
+            max by (volume) (longhorn_volume_actual_size_bytes)
+              / max by (volume) (longhorn_volume_capacity_bytes) > 1.5
+          for: 1d
+          labels: {severity: warning}
+          annotations:
+            summary: 'Longhorn volume {{ $labels.volume }} uses {{ $value | humanizePercentage }} of its size: snapshots piling up'
+            description: >-
+              kubectl -n longhorn-system get snapshots.longhorn.io -l longhornvolume={{ $labels.volume }}. Marked-removed
+              snapshots of a detached volume purge only once it is attached (or re-create it, if it is a cache).

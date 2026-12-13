@@ -11,6 +11,7 @@ resources:
   - StorageClass.longhorn-encrypted.yaml
   - VolumeSnapshotClass.yaml
   - RecurringJob.snapshot-cleanup.yaml  # Weekly purge of system and removed snapshots
+  - PrometheusRule.yaml  # Alerts: snapshots piling up
   # - BackupTarget.yaml
   # - GrafanaDashboard.control-plane.yaml
   # - GrafanaDashboard.data-plane.yaml

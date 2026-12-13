@@ -5,6 +5,10 @@
 # https://www.johanneskueber.com/posts/longhorn_uservolumes_talos/
 ---
 
+# Volume, node and disk metrics for VictoriaMetrics (the chart's ServiceMonitor, in longhorn-system; the managers on 9500,
+# reachable through the cluster-wide allow-vmagent-scrape policy): PrometheusRule.yaml's alerts read them.
+metrics:
+  serviceMonitor: {enabled: true}
 defaultSettings:
   defaultDataLocality: best-effort
   defaultDataPath: /var/mnt/longhorn-data
