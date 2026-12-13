@@ -4,6 +4,10 @@
 # - 1 replica: a second one would double every write, the point of the store being fewer writes.
 # - dataLocality disabled: best-effort would rebuild the whole store on each node a runner lands on.
 # - Encrypted (longhorn-encrypted), like every volume here.
+# - Labelled recurring-job-group.longhorn.io/ci-nix-store: enabled, out of Longhorn's default group: its weekly
+#   snapshot-cleanup can't purge a detached volume, and failed on these (longhorn/base/RecurringJob.snapshot-cleanup.yaml).
+# - Once, empty: mounted by a pod with fsGroup: 1001 (the runners set none), so the volume's root is root:1001, group-
+#   writable (drwxrwsr-x), for the runner's seed-nix-store. Re-created this way 2026-12-13 (old snapshots: 122 GB).
 # The runner of a volume whose node is down waits for it; the other scale set's runner takes the jobs meanwhile.
 apiVersion: v1
 kind: PersistentVolumeClaim
