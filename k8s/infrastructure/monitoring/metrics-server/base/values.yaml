@@ -2,8 +2,10 @@
 # https://artifacthub.io/packages/helm/metrics-server/metrics-server?modal=values
 ---
 
+# The kubelets' serving certificates are signed by the cluster CA, for their node IP (InternalIP, the chart's preferred address type):
+# talos/clusters/talmox/all/12-kubelet.yaml, serverTLSBootstrap
 args:
-  - --kubelet-insecure-tls
+  - --kubelet-certificate-authority=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt
 
 resources:
   requests: {memory: 128Mi}

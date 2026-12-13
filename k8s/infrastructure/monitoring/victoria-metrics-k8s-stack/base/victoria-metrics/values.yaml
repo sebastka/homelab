@@ -171,6 +171,8 @@ kubeScheduler:
 kubelet:
   vmScrape:
     spec:
+      # The kubelets' serving certificates are signed by the cluster CA (caFile, the chart's default), for their node IP (talos/clusters/talmox/all/12-kubelet.yaml, serverTLSBootstrap): verified, for the kubelet, cAdvisor and probes
+      tlsConfig: {insecureSkipVerify: false}
       relabelConfigs:
         - sourceLabels: [__meta_kubernetes_node_name]
           targetLabel: node

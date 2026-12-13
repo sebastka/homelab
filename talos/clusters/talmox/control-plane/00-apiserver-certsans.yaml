@@ -1,6 +1,10 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.14/website/content/v1.14/schemas/config.schema.json
 # Extra API server SANs: the VIP plus every node by address and by name.
 # Keep in sync with nodes[] in topf.yaml.
+#
+# kubelet-certificate-authority: kube-apiserver verifies the kubelets' serving certificates (logs, exec, port-forward,
+# proxy) against the cluster CA, which signs them (all/12-kubelet.yaml, serverTLSBootstrap). It reaches them by
+# InternalIP, which their certificates include. Without it, kube-apiserver accepts any certificate from a kubelet.
 ---
 apiVersion: v1alpha1
 kind: KubeAPIServerConfig
@@ -12,3 +16,5 @@ certExtraSANs:
   - hera.home.karlsen.fr
   - hestia.home.karlsen.fr
   - dike.home.karlsen.fr
+extraArgs:
+  kubelet-certificate-authority: /system/secrets/kubernetes/kube-apiserver/ca.crt
