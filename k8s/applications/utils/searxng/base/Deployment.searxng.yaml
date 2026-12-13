@@ -52,9 +52,9 @@ spec:
             - secretRef: {name: searxng-valkey}  # SEARXNG_VALKEY_URL
           ports:
             - {name: http, protocol: TCP, containerPort: 8080}
-          startupProbe: {httpGet: {port: 8080, path: /healthz}, initialDelaySeconds: 2, periodSeconds: 10, failureThreshold: 3}
-          livenessProbe: {httpGet: {port: 8080, path: /healthz}, initialDelaySeconds: 10, periodSeconds: 120}
-          readinessProbe: {httpGet: {port: 8080, path: /healthz}, initialDelaySeconds: 10, periodSeconds: 120}
+          startupProbe:   {httpGet: {port: 8080, path: /healthz, httpHeaders: [{name: X-Forwarded-For, value: 127.0.0.1}]}, initialDelaySeconds: 2, periodSeconds: 10, failureThreshold: 3}
+          livenessProbe:  {httpGet: {port: 8080, path: /healthz, httpHeaders: [{name: X-Forwarded-For, value: 127.0.0.1}]}, initialDelaySeconds: 10, periodSeconds: 120}
+          readinessProbe: {httpGet: {port: 8080, path: /healthz, httpHeaders: [{name: X-Forwarded-For, value: 127.0.0.1}]}, initialDelaySeconds: 10, periodSeconds: 120}
           volumeMounts:
             - {name: tmp-volume, mountPath: /tmp}
             - {name: cache-volume, mountPath: /var/cache/searxng}
