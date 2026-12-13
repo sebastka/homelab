@@ -98,14 +98,15 @@ routingMode: native
 # LAN (metric 0, dev bond0).
 autoDirectNodeRoutes: false
 
+# Envoy Gateway implements the Gateway API (GatewayClass eg, network/envoy-gateway), with the CRDs its chart bundles.
+# Cilium's own controller would only be a second one watching them.
 gatewayAPI:
-  enabled: true
-  # enableProxyProtocol: true
-  enableAlpn: true
-  enableAppProtocol: true
-  # xffNumTrustedHops: 1
-  gatewayClass:
-    create: 'true'
+  enabled: false
+
+# Socket-level load balancing in the hosts' namespace only, pods' connections translated per packet as before: the chart
+# implied it while gatewayAPI was on, kept explicitly so turning that off didn't change the datapath
+socketLB:
+  hostNamespaceOnly: true
 
 # No transparent encryption: pod traffic between the nodes takes the Thunderbolt mesh, direct cables between them
 # (talos: node/<host>/10-thunderbolt-mesh.yaml), where WireGuard capped it at ~1.8 Gbit/s (one core per tunnel) against

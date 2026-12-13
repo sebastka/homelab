@@ -1,5 +1,6 @@
-# https://docs.cilium.io/en/latest/network/servicemesh/gateway-api/parameterized-gatewayclass/
-# https://blog.stonegarden.dev/articles/2023/12/cilium-gateway-api/
+# https://gateway.envoyproxy.io/docs/tasks/traffic/gateway-address/
+# Envoy Gateway's Gateway (GatewayClass eg). infrastructure: its LoadBalancer Service's labels and annotations, for
+# Cilium's LB IPAM (the fixed IP) and L2 announcements.
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
