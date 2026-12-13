@@ -184,6 +184,12 @@
       "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d{1,2})\\.(?<patch>\\d{1,2})-(?<build>[a-f0-9]+)$"
     },
     {
+      "description": "nix-actions-runner's sha-<commit> tags have no order, so Renovate detected the image but never proposed an update. Its builds are also tagged with their UTC date and time (YYYYMMDD-HHmmss): the year as major, so a new build is a minor or patch update and automerges",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/sebastka/nix-actions-runner"],
+      "versioning": "regex:^(?<major>\\d{4})(?<minor>\\d{2})(?<patch>\\d{2})-(?<build>\\d{6})$"
+    },
+    {
       "description": "A PostgreSQL major needs a pg_upgrade or a dump and restore, not an image bump: the Deployment pins PGDATA to the major (database/postgres), so the new image would refuse the data directory. The PR only opens once approved on the Dependency Dashboard",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["dhi.io/postgres"],

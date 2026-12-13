@@ -61,7 +61,10 @@ template:
       # The image's own Nix (nix, attic: its profile's closure) into the volume, which hides the image's /nix: copied
       # as missing (a new image adds its paths, the rest stays), and a GC root so the GC never takes it.
       - name: seed-nix-store
-        image: &image ghcr.io/sebastka/nix-actions-runner:sha-fc293920041ce56bc41e94c49a76b1b752a0b028@sha256:f309602d13b44db3f2a8f0c9267fb0450e2d987842cf0dd24722e998130166e2
+        # The runner's image too (*image). Tag: the build's UTC date and time, which Renovate can order (renovate.json).
+        # 20261026-151029 was never published: it stands for the build of commit fc29392 (2026-10-26, then tagged
+        # sha-fc293920041ce56bc41e94c49a76b1b752a0b028 only), pulled by its digest, until Renovate's first update.
+        image: &image ghcr.io/sebastka/nix-actions-runner:20261026-151029@sha256:f309602d13b44db3f2a8f0c9267fb0450e2d987842cf0dd24722e998130166e2
         command:
           - bash
           - -euc
