@@ -3,8 +3,11 @@
 ---
 use_default_settings:
   engines:
+    # The defaults' Tor .onion searches ("Requires Tor"): they need a Tor proxy (outgoing.using_tor_proxy), which this
+    # instance has none of, and fail to load without
     remove:
-      - torch  # A Tor .onion search: needs a Tor proxy (outgoing.using_tor_proxy), which this instance has none of
+      - ahmia
+      - torch
 
 general:
   debug: false
