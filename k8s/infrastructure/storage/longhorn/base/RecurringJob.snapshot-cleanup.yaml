@@ -1,9 +1,14 @@
 # Purges the snapshots no one needs any more, on every volume (the default group: volumes without a recurring job of
 # their own, all of ours): those Longhorn made itself (system snapshots, for replica rebuilds after a node outage,
 # reboot or drain, meant to be cleaned up automatically, but ~200 GB of them were not, 2026-11) and those marked
-# removed (Velero's, once its data mover has uploaded them). User snapshots are left alone. Detached volumes too
-# (allowRecurringJobWhileVolumeDetached in values.yaml): the CI runners' Nix stores. A volume's newest snapshot stays,
-# marked removed, until a newer one exists: Longhorn can't merge it into a volume in use.
+# removed (Velero's, once its data mover has uploaded them). User snapshots are left alone. A volume's newest snapshot
+# stays, marked removed, until a newer one exists: Longhorn can't merge it into a volume in use.
+#
+# Attached volumes only: Longhorn can't purge a detached one, and this task doesn't attach it first
+# (allowRecurringJobWhileVolumeDetached applies to snapshot and backup tasks), so one detached volume made the whole run
+# fail (2026-12-13). The CI runners' Nix stores, usually detached, are therefore out of the default group: their Volumes
+# carry recurring-job-group.longhorn.io/ci-nix-store: enabled instead (set by hand, as those Volumes are not in Git;
+# without any recurring-job label, Longhorn puts a volume back in default).
 #
 # Weekly, after the rest of the night's work on the volumes: the integrity check (Sunday 00:00), the database dumps
 # (02:30, 04:00) and Velero (03:00). One volume at a time: a purge rewrites data.
