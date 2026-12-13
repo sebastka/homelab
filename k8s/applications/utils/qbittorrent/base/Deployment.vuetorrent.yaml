@@ -60,7 +60,7 @@ spec:
             - {name: tmp-volume, mountPath: /webui, subPath: webui}
       containers:
         - name: nginx
-          image: dhi.io/nginx:1.31.9-alpine3.24@sha256:380d96811457235d458b346fe5f339209ded88405ea0f89a2b98d0aa63236fc8
+          image: dhi.io/nginx:1.31.11-alpine3.24@sha256:e1586fdd418c95641ae5d436b44b5bbe7a1b7976f0f0f2682dc9f304d545dace
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
