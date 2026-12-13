@@ -72,6 +72,11 @@ alertmanager:
       - source_matchers: [severity = warning]
         target_matchers: [severity = info]
         equal: [namespace, alertname]
+      # InfoInhibitor fires while a namespace has info alerts and no warning or critical one: it silences those info
+      # alerts, which only matter next to a worse one (https://runbooks.prometheus-operator.dev/runbooks/general/infoinhibitor)
+      - source_matchers: [alertname = InfoInhibitor]
+        target_matchers: [severity = info]
+        equal: [namespace]
     route:
       group_by: ['...']
       group_wait: 30s
@@ -80,6 +85,9 @@ alertmanager:
       receiver: ntfy
       routes:
         - {receiver: "null", matchers: [alertname = Watchdog]}
+        # Meant to inhibit info alerts (inhibit_rules above), never to notify: routed to ntfy, each info alert's flap
+        # (RecordingRulesNoData, every hour at night) sent it firing and resolved, ~40 notifications a night (2026-12-13)
+        - {receiver: "null", matchers: [alertname = InfoInhibitor]}
         - {receiver: "null", matchers: [alertname = RecordingRulesNoData, severity = info]}
     receivers:
       - name: "null"
