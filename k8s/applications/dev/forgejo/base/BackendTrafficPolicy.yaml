@@ -10,3 +10,16 @@ spec:
   targetRefs:
     - {group: gateway.networking.k8s.io, kind: HTTPRoute, name: web}
   timeout: {http: {requestTimeout: 60s, maxStreamDuration: 0s}}
+---
+# Git over SSH (TCPRoute.yaml): Envoy prefixes each connection with a PROXY protocol header carrying the client's address
+# (externalTrafficPolicy: Local keeps it up to Envoy), which Forgejo requires (SSH_SERVER_USE_PROXY_PROTOCOL, values.yaml)
+# and logs instead of Envoy's.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: ssh-proxy-protocol
+  namespace: forgejo
+spec:
+  targetRefs:
+    - {group: gateway.networking.k8s.io, kind: TCPRoute, name: ssh}
+  proxyProtocol: {version: V2}
