@@ -4,6 +4,10 @@
 
 fullnameOverride: envoy-proxy-bouncer-karlsenapp
 
+# No Kubernetes API token: the bouncer only talks to CrowdSec's LAPI. A string, because the chart writes
+# automountServiceAccountToken only `with` a truthy value, so a boolean false would be dropped silently.
+serviceAccount: {automount: 'false'}
+
 podSecurityContext:
   runAsNonRoot: true
   seccompProfile: {type: RuntimeDefault}

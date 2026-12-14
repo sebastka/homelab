@@ -54,6 +54,7 @@ configMapGenerator:
 
 resources:
   - Namespace.yaml
+  - ServiceAccount.yaml
   - PersistentVolumeClaim.yaml
   - SealedSecret.crowdsec-secrets.yaml
   - CiliumNetworkPolicy.yaml

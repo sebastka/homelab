@@ -46,6 +46,7 @@ template:
     labels: {app.kubernetes.io/name: talmox-nix-runner}  # Both scale sets' runners, for the spread below
   spec:
     automountServiceAccountToken: false  # Jobs run arbitrary code: no Kubernetes API token for them
+    enableServiceLinks: false  # Nor the cluster's Service addresses in their environment
     securityContext:
       runAsNonRoot: true
       runAsUser: 1001

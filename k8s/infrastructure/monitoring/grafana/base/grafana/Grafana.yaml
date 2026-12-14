@@ -43,6 +43,8 @@ spec:
     spec:
       template:
         spec:
+          automountServiceAccountToken: false  # The operator's grafana-sa has no RBAC: Grafana never talks to the API
+          enableServiceLinks: false
           containers:
             - name: grafana
               resources:

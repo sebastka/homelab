@@ -4,6 +4,10 @@
 
 replicaCount: 1
 
+# Its own service account rather than the namespace's default, with no Kubernetes API token (the chart's default for
+# the account it creates): Forgejo never talks to the API
+serviceAccount: {create: true, automountServiceAccountToken: false}
+
 # Restarted by Reloader when one of its SealedSecrets changes: its init container only renders app.ini at start, so a
 # resealed forgejo-appini otherwise needs a manual restart. The chart's own Secrets restart it already (its checksum
 # annotations): naming only these avoids a second restart on every values change.

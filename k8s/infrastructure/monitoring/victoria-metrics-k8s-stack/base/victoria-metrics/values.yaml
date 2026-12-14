@@ -9,6 +9,8 @@ victoria-metrics-operator:
 vmsingle:
   enabled: true
   spec:
+    enableServiceLinks: false
+    disableAutomountServiceAccountToken: true  # No RBAC: it never talks to the Kubernetes API
     image: {repository: docker.io/victoriametrics/victoria-metrics}
     retentionPeriod: "30d"
     storage:
@@ -31,6 +33,7 @@ vmsingle:
 vmagent:
   enabled: true
   spec:
+    enableServiceLinks: false
     image: {repository: docker.io/victoriametrics/vmagent}
     externalLabels: {cluster: talmox}
     nodeScrapeSelector: {}
@@ -49,6 +52,8 @@ vmagent:
 vmalert:
   enabled: true
   spec:
+    enableServiceLinks: false
+    disableAutomountServiceAccountToken: true  # No RBAC: it never talks to the Kubernetes API
     image: {repository: docker.io/victoriametrics/vmalert}
     resources:
       requests: {memory: 128Mi}
@@ -57,6 +62,7 @@ vmalert:
 alertmanager:
   enabled: true
   spec:
+    enableServiceLinks: false
     # Tag and digest pinned here: the chart's default lags Alertmanager's releases. Renovate updates it.
     image: {repository: docker.io/prom/alertmanager, tag: 'v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36'}
     secrets: [alertmanager-ntfy]
