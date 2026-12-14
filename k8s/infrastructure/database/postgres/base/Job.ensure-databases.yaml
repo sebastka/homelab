@@ -26,6 +26,7 @@ spec:
       restartPolicy: Never
       serviceAccountName: postgres-ensure-databases
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 70

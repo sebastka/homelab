@@ -31,6 +31,7 @@ spec:
       restartPolicy: Never
       serviceAccountName: zabbix-template-sync
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 65534
