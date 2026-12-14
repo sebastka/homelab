@@ -164,32 +164,56 @@ done
 # Revoke everything the CSV did not ask for, then grant only what it does: users.csv is
 # authoritative over grants, not additive. PUBLIC included: by default every role may CONNECT to
 # every new database (and list its tables), so one application could open another's database.
+#
+# All in one transaction: privileges change at COMMIT, so a connection opened meanwhile sees the old
+# ones or the new ones, never neither. Run one statement at a time, every application reconnecting
+# after a PostgreSQL restart was refused CONNECT between a REVOKE and its GRANT (2026-12-14: MAS,
+# Ferrocine and Zabbix refused, MAS crashed).
+acl_sql=''
 for db in $desired_dbs; do
-    sql postgres -c "REVOKE ALL PRIVILEGES ON DATABASE \"${db}\" FROM PUBLIC;"
+    acl_sql="${acl_sql}REVOKE ALL PRIVILEGES ON DATABASE \"${db}\" FROM PUBLIC;
+"
     for role in $desired_roles; do
-        sql postgres -c "REVOKE ALL PRIVILEGES ON DATABASE \"${db}\" FROM \"${role}\";"
+        acl_sql="${acl_sql}REVOKE ALL PRIVILEGES ON DATABASE \"${db}\" FROM \"${role}\";
+"
     done
 done
 
-printf '%s' "$grants" | while IFS=: read -r role db privs; do
+# Ownership, not just GRANT ALL: an application running its own migrations must be able to CREATE in
+# the public schema, which PUBLIC no longer may since PostgreSQL 15. As on db02, where each database
+# was owned by its role. The schema is altered afterwards, from a connection to its own database.
+schema_owners=''
+while IFS=: read -r role db privs; do
     [ -n "${role:-}" ] || continue
     old_ifs=$IFS; IFS='|'
     for p in $privs; do
         IFS=$old_ifs
         if [ "$p" = ALL ]; then
-            # Ownership, not just GRANT ALL: an application running its own migrations must be able
-            # to CREATE in the public schema, which PUBLIC no longer may since PostgreSQL 15. As
-            # on db02, where each database was owned by its role.
-            sql postgres -c "ALTER DATABASE \"${db}\" OWNER TO \"${role}\";"
-            sql postgres -c "GRANT ALL PRIVILEGES ON DATABASE \"${db}\" TO \"${role}\";"
-            sql "${db}" -c "ALTER SCHEMA public OWNER TO \"${role}\";"
+            acl_sql="${acl_sql}ALTER DATABASE \"${db}\" OWNER TO \"${role}\";
+GRANT ALL PRIVILEGES ON DATABASE \"${db}\" TO \"${role}\";
+"
+            schema_owners="${schema_owners}${role}:${db}
+"
         else
-            sql postgres -c "GRANT ${p} ON DATABASE \"${db}\" TO \"${role}\";"
+            acl_sql="${acl_sql}GRANT ${p} ON DATABASE \"${db}\" TO \"${role}\";
+"
         fi
-        echo "granted ${p} on ${db} to ${role}"
         IFS='|'
     done
     IFS=$old_ifs
+done <<EOF
+$grants
+EOF
+
+printf '%s' "$acl_sql" | sql postgres --single-transaction -f -
+printf '%s' "$grants" | while IFS=: read -r role db privs; do
+    [ -n "${role:-}" ] || continue
+    echo "granted ${privs} on ${db} to ${role}"
+done
+
+printf '%s' "$schema_owners" | while IFS=: read -r role db; do
+    [ -n "${role:-}" ] || continue
+    sql "${db}" -c "ALTER SCHEMA public OWNER TO \"${role}\";"
 done
 
 # ------------------------------------------------------------------------------------- drops ---
