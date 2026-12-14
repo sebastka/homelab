@@ -7,7 +7,7 @@ components:
   - ../../../../common/images
 
 images:
-  - {name: ghcr.io/kyverno/readiness-checker, newTag: latest, digest: sha256:e2fd3210123a88be1afba603f3eff61b3a11f2dbb1c112d62e1d9f20666fd13b}
+  - {name: ghcr.io/kyverno/readiness-checker, newTag: latest, digest: sha256:ba5930cce2ad000c0be0fb7967bac0bc83edcc194f20d33bd5825e68d9555ab4}
 
 # Wave 0: CRDs + Operator
 # Wave 1: CiliumNetworkPolicies
