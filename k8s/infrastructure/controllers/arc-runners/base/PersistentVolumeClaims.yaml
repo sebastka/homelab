@@ -8,6 +8,12 @@
 #   snapshot-cleanup can't purge a detached volume, and failed on these (longhorn/base/RecurringJob.snapshot-cleanup.yaml).
 # - Once, empty: mounted by a pod with fsGroup: 1001 (the runners set none), so the volume's root is root:1001, group-
 #   writable (drwxrwsr-x), for the runner's seed-nix-store. Re-created this way 2026-12-13 (old snapshots: 122 GB).
+# - Then, after the first job has created /nix/store and /nix/var: a pod as uid 1001 removes the setgid bit fsGroup
+#   left (chmod g-s /nix/store /nix/var, then find /nix/store /nix/var -xdev -type d -perm -2000 -exec chmod g-s {} +).
+#   Every new directory inherits it otherwise, and a build copying store directories with their permissions (cp -r)
+#   fails on it (eurooffice-desktopeditors, 2026-12-14: 596 and 548 directories, 2 left on each). Root's directories
+#   keep it, as restricted pods can't change them: the volume root and presumably lost+found, where nothing is created.
+#   The fix walks the whole store, a few minutes: count before and after only if needed, while no runner holds it.
 # The runner of a volume whose node is down waits for it; the other scale set's runner takes the jobs meanwhile.
 apiVersion: v1
 kind: PersistentVolumeClaim
