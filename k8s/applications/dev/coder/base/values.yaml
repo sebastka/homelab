@@ -27,7 +27,11 @@ coder:
     - {name: CODER_SECURE_AUTH_COOKIE, value: 'true'}
     - {name: CODER_TELEMETRY_ENABLE, value: 'false'}
     - {name: CODER_UPDATE_CHECK, value: 'false'}  # Renovate
-    - {name: CODER_EXTERNAL_AUTH_GITHUB_DEFAULT_PROVIDER_ENABLE, value: 'false'}  # Else Coder adds a GitHub login through its own GitHub app
+
+  # The chart's `server`, plus: no default GitHub provider, else Coder adds a GitHub login through its own GitHub app. A
+  # flag, not its documented CODER_EXTERNAL_AUTH_GITHUB_DEFAULT_PROVIDER_ENABLE: Coder reads every CODER_EXTERNAL_AUTH_*
+  # variable as a numbered provider, and fails to start on that one ("parse number", v2.40.2).
+  commandArgs: [server, --external-auth-github-default-provider-enable=false]
 
   # Workspaces live in their own namespace (Namespace.yaml: coder-workspaces): the server may create pods, deployments and volumes there, and nowhere else
   serviceAccount:
