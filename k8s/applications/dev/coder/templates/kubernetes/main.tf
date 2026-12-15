@@ -96,8 +96,8 @@ resource "coder_agent" "main" {
 # VS Code in the browser. Under a path of coder.karlsen.app: Coder has no wildcard hostname of its own.
 #
 # Extensions and settings as on the desktops (nixos repo: modules/home/programs/vscode), from Open VSX, code-server's
-# registry: installed at their latest version on each start. Not yet: direnv-trusted (ours, unpublished), and the
-# settings that need Nix in the workspace (nix.formatterPath, direnv, zsh as the terminal's shell).
+# registry: installed at their latest version on each start. Not yet: direnv-trusted (ours, unpublished). The Nix
+# formatter comes from the Home Manager profile (coder_script.nix, below).
 module "code-server" {
   count     = data.coder_workspace.me.start_count
   source    = "registry.coder.com/coder/code-server/coder"
@@ -142,6 +142,9 @@ module "code-server" {
     "terminal.integrated.cursorBlinking"              = false
     "terminal.integrated.enableKittyKeyboardProtocol" = false # Shift+number on a Norwegian layout
 
+    # Nix
+    "nix.formatterPath" = "${local.home}/.nix-profile/bin/nixfmt"
+
     # Workbench, extensions, Git, telemetry
     "workbench.startupEditor"          = "none"
     "extensions.autoUpdate"            = "off"
@@ -173,6 +176,44 @@ resource "coder_script" "code_server_keybindings" {
     dir="$HOME/.local/share/code-server/User"
     mkdir -p "$dir"
     printf '%s\n' '${jsonencode(local.code_server_keybindings)}' > "$dir/keybindings.json"
+  EOT
+}
+
+# Nix, and bash with the desktops' prompt and tools (nixos repo: homes/coder: Starship, direnv, Neovim...), with Home
+# Manager, which writes the shell's files (~/.bashrc...).
+#
+# Single-user Nix, no daemon: /nix is a directory of the home volume, owned by the workspace's user (the init container
+# below), installed on the first start and kept with the volume. No build sandbox: it needs user namespaces, which the
+# restricted pod doesn't get (NIX_CONFIG, below). The profile is reapplied on each start, from the nixos repo's main
+# branch; builds run in the pod.
+locals {
+  nix_version          = "2.36.1"
+  nix_installer_sha256 = "70747cfedea7aa9306e0aed7344736d95602c7c85578a2d4b5f23e9a3f1bcd36"
+  home_manager_flake   = "github:sebastka/nixos#homeConfigurations.coder.activationPackage"
+}
+
+resource "coder_script" "nix" {
+  count              = data.coder_workspace.me.start_count
+  agent_id           = coder_agent.main.id
+  display_name       = "Nix and Home Manager"
+  icon               = "/icon/nix.svg"
+  run_on_start       = true
+  start_blocks_login = true
+  script             = <<-EOT
+    #!/bin/bash
+    set -euo pipefail
+
+    if [ ! -e "$HOME/.nix-profile/etc/profile.d/nix.sh" ]; then
+      installer="$(mktemp)"
+      curl -fsSL -o "$installer" "https://releases.nixos.org/nix/nix-${local.nix_version}/install"
+      echo "${local.nix_installer_sha256}  $installer" | sha256sum -c -
+      sh "$installer" --no-daemon --no-channel-add --no-modify-profile --yes
+      rm -f "$installer"
+    fi
+    . "$HOME/.nix-profile/etc/profile.d/nix.sh"
+
+    # Files Home Manager finds in its way are renamed *.hm-backup, not an error
+    HOME_MANAGER_BACKUP_EXT=hm-backup nix run --refresh "${local.home_manager_flake}"
   EOT
 }
 
@@ -253,6 +294,24 @@ resource "kubernetes_deployment_v1" "main" {
             type = "RuntimeDefault"
           }
         }
+        # /nix's directory on the home volume, owned by the workspace's user and without the setgid bit fsGroup gives the
+        # volume's directories: Nix refuses a store whose directories have it
+        init_container {
+          name    = "nix-dir"
+          image   = "docker.io/codercom/enterprise-base:ubuntu@sha256:a04aeb8f8a3160d79c5cf86269b5f7bc599b81fe9b667997a6dd4a8b08b34c45"
+          command = ["sh", "-c", "mkdir -p ${local.home}/.nix && chmod 0755 ${local.home}/.nix && chmod g-s ${local.home}/.nix"]
+          security_context {
+            allow_privilege_escalation = false
+            run_as_non_root            = true
+            capabilities {
+              drop = ["ALL"]
+            }
+          }
+          volume_mount {
+            name       = "home"
+            mount_path = local.home
+          }
+        }
         container {
           name  = "dev"
           image = "docker.io/codercom/enterprise-base:ubuntu@sha256:a04aeb8f8a3160d79c5cf86269b5f7bc599b81fe9b667997a6dd4a8b08b34c45"
@@ -268,6 +327,10 @@ resource "kubernetes_deployment_v1" "main" {
           env {
             name  = "CODER_AGENT_TOKEN"
             value = coder_agent.main.token
+          }
+          env {
+            name  = "NIX_CONFIG"
+            value = "experimental-features = nix-command flakes\nsandbox = false"
           }
           env {
             name = "CLAUDE_CODE_OAUTH_TOKEN"
@@ -289,6 +352,11 @@ resource "kubernetes_deployment_v1" "main" {
           volume_mount {
             name       = "home"
             mount_path = local.home
+          }
+          volume_mount {
+            name       = "home"
+            mount_path = "/nix"
+            sub_path   = ".nix"
           }
         }
         volume {
