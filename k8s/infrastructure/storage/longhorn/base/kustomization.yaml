@@ -9,6 +9,7 @@ resources:
   - BackendTrafficPolicy.yaml
   - SealedSecret.longhorn-crypto.yaml
   - StorageClass.longhorn-encrypted.yaml
+  - StorageClass.longhorn-encrypted-disposable.yaml
   - VolumeSnapshotClass.yaml
   - RecurringJob.weekly-snapshot.yaml  # A newer snapshot for every volume, so that the cleanup can purge the last
   - RecurringJob.snapshot-cleanup.yaml  # Weekly purge of system and removed snapshots

@@ -1,0 +1,231 @@
+# A workspace: one pod and its home volume in coder-workspaces, with code-server, Claude Code and a Git repository.
+# Pushed to Coder with its CLI (README.md), not synced by Argo CD.
+#
+# The pod follows the restricted Pod Security level: non-root, no privilege escalation, no Kubernetes API token.
+# CiliumNetworkPolicy.workspaces.yaml decides what it may reach. Claude Code logs in with the subscription token of the
+# SealedSecret claude-code (CLAUDE_CODE_OAUTH_TOKEN), never stored in Coder.
+
+terraform {
+  required_providers {
+    coder      = { source = "coder/coder", version = "2.20.0" }
+    kubernetes = { source = "hashicorp/kubernetes", version = "3.6.0" }
+  }
+}
+
+provider "coder" {}
+
+# In the cluster, as Coder's service account: pods, deployments and volumes in coder-workspaces only (values.yaml)
+provider "kubernetes" {}
+
+data "coder_workspace" "me" {}
+data "coder_workspace_owner" "me" {}
+
+data "coder_parameter" "repo" {
+  name         = "repo"
+  display_name = "Git repository"
+  description  = "HTTPS URL, cloned into the home on the first start. Empty: no clone."
+  type         = "string"
+  default      = ""
+  mutable      = false
+  order        = 1
+}
+
+data "coder_parameter" "disk_size" {
+  name         = "disk_size"
+  display_name = "Home volume (GiB)"
+  type         = "number"
+  default      = "20"
+  mutable      = false
+  order        = 2
+  validation {
+    min = 5
+    max = 100
+  }
+}
+
+locals {
+  namespace = "coder-workspaces"
+  home      = "/home/coder"
+  repo_name = data.coder_parameter.repo.value == "" ? "" : trimsuffix(basename(data.coder_parameter.repo.value), ".git")
+  project   = local.repo_name == "" ? local.home : "${local.home}/${local.repo_name}"
+  name      = "coder-${lower(data.coder_workspace_owner.me.name)}-${lower(data.coder_workspace.me.name)}"
+  labels = {
+    "app.kubernetes.io/name"     = "coder-workspace"
+    "app.kubernetes.io/instance" = local.name
+    "app.kubernetes.io/part-of"  = "coder"
+    "com.coder.workspace.id"     = data.coder_workspace.me.id
+    "com.coder.workspace.name"   = data.coder_workspace.me.name
+    "com.coder.user.username"    = data.coder_workspace_owner.me.name
+  }
+}
+
+resource "coder_agent" "main" {
+  arch = "amd64"
+  os   = "linux"
+  dir  = local.project
+  env = {
+    GIT_AUTHOR_NAME     = coalesce(data.coder_workspace_owner.me.full_name, data.coder_workspace_owner.me.name)
+    GIT_AUTHOR_EMAIL    = data.coder_workspace_owner.me.email
+    GIT_COMMITTER_NAME  = coalesce(data.coder_workspace_owner.me.full_name, data.coder_workspace_owner.me.name)
+    GIT_COMMITTER_EMAIL = data.coder_workspace_owner.me.email
+  }
+
+  metadata {
+    display_name = "CPU"
+    key          = "cpu"
+    script       = "coder stat cpu"
+    interval     = 10
+    timeout      = 1
+  }
+  metadata {
+    display_name = "Memory"
+    key          = "memory"
+    script       = "coder stat mem"
+    interval     = 10
+    timeout      = 1
+  }
+  metadata {
+    display_name = "Home"
+    key          = "home"
+    script       = "coder stat disk --path ${local.home}"
+    interval     = 60
+    timeout      = 1
+  }
+}
+
+# VS Code in the browser. Under a path of coder.karlsen.app: Coder has no wildcard hostname of its own.
+module "code-server" {
+  count     = data.coder_workspace.me.start_count
+  source    = "registry.coder.com/coder/code-server/coder"
+  version   = "1.6.0"
+  agent_id  = coder_agent.main.id
+  folder    = local.project
+  subdomain = false
+  order     = 1
+}
+
+module "git-clone" {
+  count    = data.coder_parameter.repo.value == "" ? 0 : data.coder_workspace.me.start_count
+  source   = "registry.coder.com/coder/git-clone/coder"
+  version  = "2.0.6"
+  agent_id = coder_agent.main.id
+  url      = data.coder_parameter.repo.value
+  base_dir = local.home
+}
+
+# Installs Claude Code and trusts the project. Its login: CLAUDE_CODE_OAUTH_TOKEN in the pod, below.
+module "claude-code" {
+  count    = data.coder_workspace.me.start_count
+  source   = "registry.coder.com/coder/claude-code/coder"
+  version  = "5.5.3"
+  agent_id = coder_agent.main.id
+  workdir  = local.project
+}
+
+# The home, with the clone and everything installed in it. Deleted with the workspace (its StorageClass): what matters
+# is pushed to Git.
+resource "kubernetes_persistent_volume_claim_v1" "home" {
+  metadata {
+    name      = "${local.name}-home"
+    namespace = local.namespace
+    labels    = local.labels
+  }
+  wait_until_bound = false
+  spec {
+    access_modes       = ["ReadWriteOnce"]
+    storage_class_name = "longhorn-encrypted-disposable"
+    resources {
+      requests = {
+        storage = "${data.coder_parameter.disk_size.value}Gi"
+      }
+    }
+  }
+  lifecycle {
+    ignore_changes = all
+  }
+}
+
+resource "kubernetes_deployment_v1" "main" {
+  count            = data.coder_workspace.me.start_count
+  depends_on       = [kubernetes_persistent_volume_claim_v1.home]
+  wait_for_rollout = false
+  metadata {
+    name      = local.name
+    namespace = local.namespace
+    labels    = local.labels
+  }
+  spec {
+    replicas = 1
+    strategy {
+      type = "Recreate" # Its volume attaches to one pod at a time
+    }
+    selector {
+      match_labels = {
+        "app.kubernetes.io/instance" = local.name
+      }
+    }
+    template {
+      metadata {
+        labels = local.labels
+      }
+      spec {
+        automount_service_account_token = false
+        enable_service_links            = false
+        security_context {
+          run_as_non_root        = true
+          run_as_user            = 1000
+          run_as_group           = 1000
+          fs_group               = 1000
+          fs_group_change_policy = "OnRootMismatch"
+          seccomp_profile {
+            type = "RuntimeDefault"
+          }
+        }
+        container {
+          name  = "dev"
+          image = "docker.io/codercom/enterprise-base:ubuntu@sha256:a04aeb8f8a3160d79c5cf86269b5f7bc599b81fe9b667997a6dd4a8b08b34c45"
+          # The agent reaches Coder inside the cluster, not through the public Gateway
+          command = ["sh", "-c", replace(coder_agent.main.init_script, data.coder_workspace.me.access_url, "http://coder.coder.svc.cluster.local")]
+          security_context {
+            allow_privilege_escalation = false
+            run_as_non_root            = true
+            capabilities {
+              drop = ["ALL"]
+            }
+          }
+          env {
+            name  = "CODER_AGENT_TOKEN"
+            value = coder_agent.main.token
+          }
+          env {
+            name = "CLAUDE_CODE_OAUTH_TOKEN"
+            value_from {
+              secret_key_ref {
+                name = "claude-code"
+                key  = "token"
+              }
+            }
+          }
+          resources {
+            requests = {
+              memory = "1Gi"
+            }
+            limits = {
+              memory = "8Gi"
+            }
+          }
+          volume_mount {
+            name       = "home"
+            mount_path = local.home
+          }
+        }
+        volume {
+          name = "home"
+          persistent_volume_claim {
+            claim_name = kubernetes_persistent_volume_claim_v1.home.metadata[0].name
+          }
+        }
+      }
+    }
+  }
+}

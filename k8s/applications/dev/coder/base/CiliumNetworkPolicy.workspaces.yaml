@@ -1,0 +1,19 @@
+# Coder's workspaces (templates/kubernetes), where AI agents run code: nothing gets in, and out only to Coder, this
+# cluster's Gateway (our own sites, Forgejo's HTTPS and SSH) and the internet. Not the LAN, the tailnet or other pods:
+# the private ranges are excepted from the internet rule.
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-coder-workspaces
+  namespace: coder-workspaces
+spec:
+  endpointSelector: {}
+  egress:
+    - {toEndpoints: [matchLabels: {k8s:io.kubernetes.pod.namespace: coder, app.kubernetes.io/name: coder}], toPorts: [ports: [{port: '8080', protocol: TCP}]]}  # The agent
+    - {toEndpoints: [{matchLabels: {k8s:io.kubernetes.pod.namespace: envoy-gateway-system}}], toPorts: [ports: [{port: '10443', protocol: TCP}, {port: '10022', protocol: TCP}]]}  # Our sites, Forgejo's SSH
+    # Anthropic, Git hosts, package registries, Open VSX
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10]
+      toPorts: [ports: [{port: '443', protocol: TCP}, {port: '80', protocol: TCP}, {port: '22', protocol: TCP}]]

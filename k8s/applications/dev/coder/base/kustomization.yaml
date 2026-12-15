@@ -10,6 +10,7 @@ resources:
   - SecurityPolicy.yaml
   - BackendTrafficPolicy.yaml
   - CiliumNetworkPolicy.yaml
+  - CiliumNetworkPolicy.workspaces.yaml
 
 # Tag and digest here: the chart names its image field `repo`, which Renovate's Helm values support doesn't read
 images:
