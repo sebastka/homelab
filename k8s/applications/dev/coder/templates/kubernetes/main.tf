@@ -94,6 +94,10 @@ resource "coder_agent" "main" {
 }
 
 # VS Code in the browser. Under a path of coder.karlsen.app: Coder has no wildcard hostname of its own.
+#
+# Extensions and settings as on the desktops (nixos repo: modules/home/programs/vscode), from Open VSX, code-server's
+# registry: installed at their latest version on each start. Not yet: direnv-trusted (ours, unpublished), and the
+# settings that need Nix in the workspace (nix.formatterPath, direnv, zsh as the terminal's shell).
 module "code-server" {
   count     = data.coder_workspace.me.start_count
   source    = "registry.coder.com/coder/code-server/coder"
@@ -102,6 +106,74 @@ module "code-server" {
   folder    = local.project
   subdomain = false
   order     = 1
+
+  extensions = [
+    "jnoortheen.nix-ide",
+    "anthropic.claude-code",
+    "opentofu.vscode-opentofu",
+  ]
+
+  # Merged into the user's settings on each start, these winning
+  settings = {
+    # Editor
+    "editor.formatOnSave"                    = false # Format on demand only (Ctrl+Shift+I)
+    "editor.tabSize"                         = 4
+    "editor.minimap.enabled"                 = false
+    "editor.renderWhitespace"                = "boundary"
+    "editor.bracketPairColorization.enabled" = true
+    "editor.cursorBlinking"                  = "solid"
+    "editor.rulers"                          = [80, 120]
+
+    # Files
+    "files.trimTrailingWhitespace" = true
+    "files.insertFinalNewline"     = true
+    "files.autoSave"               = "onFocusChange"
+
+    # JSON with comments, and HuJSON (Tailscale's policy file): trailing commas allowed
+    "files.associations" = { "*.hujson" = "jsonc" }
+    "json.schemas" = [
+      {
+        fileMatch = ["*.jsonc", "*.hujson", "*.json5"]
+        schema    = { allowTrailingCommas = true }
+      },
+    ]
+
+    # Terminal
+    "terminal.integrated.cursorBlinking"              = false
+    "terminal.integrated.enableKittyKeyboardProtocol" = false # Shift+number on a Norwegian layout
+
+    # Workbench, extensions, Git, telemetry
+    "workbench.startupEditor"          = "none"
+    "extensions.autoUpdate"            = "off"
+    "extensions.ignoreRecommendations" = true
+    "git.autofetch"                    = true
+    "git.confirmSync"                  = false
+    "telemetry.telemetryLevel"         = "off"
+  }
+}
+
+# The desktops' keybindings (the module has no option for them), rewritten on each start: Ctrl+V pastes in the
+# terminal, and Ctrl+Shift+C no longer opens an external terminal.
+locals {
+  code_server_keybindings = [
+    { key = "ctrl+shift+c", command = "-workbench.action.terminal.openNativeConsole" },
+    { key = "ctrl+v", command = "workbench.action.terminal.paste", when = "terminalFocus" },
+  ]
+}
+
+resource "coder_script" "code_server_keybindings" {
+  count        = data.coder_workspace.me.start_count
+  agent_id     = coder_agent.main.id
+  display_name = "code-server keybindings"
+  icon         = "/icon/code.svg"
+  run_on_start = true
+  script       = <<-EOT
+    #!/bin/sh
+    set -eu
+    dir="$HOME/.local/share/code-server/User"
+    mkdir -p "$dir"
+    printf '%s\n' '${jsonencode(local.code_server_keybindings)}' > "$dir/keybindings.json"
+  EOT
 }
 
 module "git-clone" {

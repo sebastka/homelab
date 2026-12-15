@@ -8,7 +8,7 @@ icon: /icon/k8s.png
 
 One pod and one encrypted Longhorn volume (`longhorn-encrypted-disposable`) per workspace, in the `coder-workspaces` namespace:
 
-- **code-server**: VS Code in the browser, on the cloned repository.
+- **code-server**: VS Code in the browser, on the cloned repository, with the desktops' extensions (Nix IDE, Claude Code, OpenTofu, from Open VSX), settings and keybindings, reapplied on each start (`main.tf`).
 - **Claude Code**: installed in the home, logged in with the subscription token of the SealedSecret `claude-code` (`CLAUDE_CODE_OAUTH_TOKEN`). Run `claude` in the workspace's terminal.
 - **Git**: the repository given when creating the workspace, cloned on its first start. Commits are signed with the Coder account's name and email.
 
