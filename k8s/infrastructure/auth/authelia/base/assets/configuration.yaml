@@ -189,6 +189,11 @@ identity_providers:
         default_policy: deny
         rules:
           - {policy: two_factor, subject: ['user:sebastian', 'user:alex.h']}
+      # coder: shells in the cluster and AI agents (applications/dev/coder), so by account only
+      coder:
+        default_policy: deny
+        rules:
+          - {policy: two_factor, subject: ['user:sebastian']}
       # texel: like no_guests, plus the guests in the LLDAP group friends (the first matching rule wins). Others still get in through Texel's own invitations.
       texel:
         default_policy: two_factor
@@ -447,6 +452,23 @@ identity_providers:
         pkce_challenge_method: S256
         redirect_uris: [https://tlsrpt.karlsen.app/auth/callback]
         scopes: [openid, email, profile, groups]
+        response_types: [code]
+        grant_types: [authorization_code]
+        access_token_signed_response_alg: none
+        userinfo_signed_response_alg: none
+        id_token_signed_response_alg: ES384
+        token_endpoint_auth_method: client_secret_basic
+
+      - client_id: coder
+        client_name: Coder
+        client_secret: {{ secret "/secrets/client-secrets/coder" }}
+        public: false
+        authorization_policy: coder
+        pre_configured_consent_duration: 3 months
+        require_pkce: true
+        pkce_challenge_method: S256
+        redirect_uris: [https://coder.karlsen.app/api/v2/users/oidc/callback]
+        scopes: [openid, email, profile]
         response_types: [code]
         grant_types: [authorization_code]
         access_token_signed_response_alg: none

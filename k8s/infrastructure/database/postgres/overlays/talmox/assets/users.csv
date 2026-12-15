@@ -10,6 +10,7 @@
 # consumers' own Secrets keep working when they move here.
 user,database,privileges
 attic,attic,ALL
+coder,coder,ALL
 crowdsec,crowdsec,ALL
 ferrocine,ferrocine,ALL
 lldap,lldap,ALL

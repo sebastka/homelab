@@ -1,0 +1,25 @@
+# The Coder server. Workspaces (coder-workspaces) get their own policy with their template.
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-coder
+  namespace: coder
+spec:
+  endpointSelector: {matchLabels: {app.kubernetes.io/name: coder}}
+  ingress:
+    - {fromEndpoints: [matchLabels: {k8s:io.kubernetes.pod.namespace: envoy-gateway-system}], toPorts: [ports: [{port: '8080', protocol: TCP}]]}  # Envoy Gateway
+    - {fromEndpoints: [matchLabels: {k8s:io.kubernetes.pod.namespace: coder-workspaces}], toPorts: [ports: [{port: '8080', protocol: TCP}]]}  # Workspace agents
+  egress:
+    - {toEntities: [kube-apiserver]}  # Creates the workspaces' pods and volumes
+    - {toEndpoints: [matchLabels: {k8s:io.kubernetes.pod.namespace: postgres, app.kubernetes.io/name: postgres, app.kubernetes.io/component: server}], toPorts: [ports: [{port: '5432', protocol: TCP}]]}
+    - {toEndpoints: [{matchLabels: {k8s:io.kubernetes.pod.namespace: envoy-gateway-system}}], toPorts: [ports: [{port: '10443', protocol: TCP}]]}  # OIDC: auth.karlsen.fr is the Gateway
+    # Templates' Terraform providers and modules
+    - toFQDNs:
+        - matchName: registry.terraform.io
+        - matchName: releases.hashicorp.com
+        - matchName: registry.coder.com
+        - matchName: github.com
+        - matchName: codeload.github.com
+        - matchPattern: '*.githubusercontent.com'
+      toPorts: [ports: [{port: '443', protocol: TCP}]]

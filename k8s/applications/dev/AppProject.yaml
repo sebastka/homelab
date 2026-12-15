@@ -7,9 +7,11 @@ metadata:
 spec:
   sourceRepos: [git@github.com:sebastka/homelab.git]
   destinations:
-    - {namespace: default,  name: talmox}
-    - {namespace: whoami,   name: talmox}
-    - {namespace: forgejo,  name: talmox}
-    - {namespace: tlsrpt,   name: talmox}
+    - {namespace: default,          name: talmox}
+    - {namespace: whoami,           name: talmox}
+    - {namespace: forgejo,          name: talmox}
+    - {namespace: tlsrpt,           name: talmox}
+    - {namespace: coder,            name: talmox}
+    - {namespace: coder-workspaces, name: talmox}
   clusterResourceWhitelist:
     - {group: '', kind: Namespace}

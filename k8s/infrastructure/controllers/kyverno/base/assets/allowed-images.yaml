@@ -196,6 +196,9 @@
 - docker.io/velero/velero-plugin-for-aws
 # - registry.k8s.io/kubectl
 
+# applications/dev/coder
+- ghcr.io/coder/coder
+
 # applications/dev/debian-debug
 - ghcr.io/sebastka/debian-debug
 

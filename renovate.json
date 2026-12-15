@@ -127,6 +127,11 @@
       "groupName": "n8n images"
     },
     {
+      "description": "Coder's chart and its image (pinned in applications/dev/coder's kustomization.yaml, as the chart's image field is `repo`) share a version: one PR moves both",
+      "matchPackageNames": ["coder", "ghcr.io/coder/coder"],
+      "groupName": "Coder"
+    },
+    {
       "description": "Automerge every non-major update, all ecosystems",
       "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest", "bump"],
       "automerge": true

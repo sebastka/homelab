@@ -1,0 +1,25 @@
+# https://coder.com/docs/install/kubernetes
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - Namespace.yaml
+  - SealedSecret.coder-secrets.yaml
+  - HTTPRoute.yaml
+  - SecurityPolicy.yaml
+  - BackendTrafficPolicy.yaml
+  - CiliumNetworkPolicy.yaml
+
+# Tag and digest here: the chart names its image field `repo`, which Renovate's Helm values support doesn't read
+images:
+  - {name: ghcr.io/coder/coder, newTag: v2.40.2, digest: sha256:16a783a01a206a836e1fce306786b49f54c75b772aeb0fe98cc95853d033fdb5}
+
+helmCharts:
+  - name: coder
+    repo: https://helm.coder.com/v2
+    version: 2.40.2
+    releaseName: coder
+    namespace: coder
+    includeCRDs: true
+    valuesFile: values.yaml

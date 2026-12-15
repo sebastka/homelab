@@ -1,0 +1,22 @@
+# https://coder.karlsen.app, on the public Gateway: behind CrowdSec (SecurityPolicy.yaml) and Authelia (Coder's own OIDC login, values.yaml).
+# Coder sets its own Content-Security-Policy. Workspace apps (code-server) are served under paths of this host, as it has no wildcard of its own.
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: web
+  namespace: coder
+spec:
+  parentRefs:
+    - {namespace: gateway, name: default, sectionName: https-wc-karlsen-app}
+  hostnames: [coder.karlsen.app]
+  rules:
+    - matches: [path: {type: PathPrefix, value: /}]
+      backendRefs: [{name: coder, kind: Service, port: 80}]
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            add:
+              - {name: Strict-Transport-Security, value: 'max-age=31536000; includeSubDomains; preload'}
+              - {name: X-Content-Type-Options, value: nosniff}
+              - {name: Referrer-Policy, value: no-referrer}
