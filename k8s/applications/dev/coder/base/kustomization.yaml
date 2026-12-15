@@ -6,6 +6,7 @@ kind: Kustomization
 resources:
   - Namespace.yaml
   - SealedSecret.coder-secrets.yaml
+  - SealedSecret.claude-code.yaml
   - HTTPRoute.yaml
   - SecurityPolicy.yaml
   - BackendTrafficPolicy.yaml
