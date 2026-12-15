@@ -52,12 +52,34 @@ jobs:
           # A YAML anchor before the reference (`image: &image <ref>`) is dropped, and an alias
           # (`image: *image`) skipped: the reference it points to is on the anchor's line.
           # Charts' full image references (`fullOverride: <ref>`, Forgejo's) count as `image:` lines.
-          git diff --unified=0 "$BASE_SHA" HEAD -- k8s \
-            | { grep -E '^\+[[:space:]]*(image|fullOverride):[[:space:]]*\S' || true; } \
-            | sed -E 's/^\+[[:space:]]*(image|fullOverride):[[:space:]]*//; s/^&[^[:space:]]+[[:space:]]+//; s/[[:space:]].*$//' \
-            | tr -d '\042\047' \
-            | { grep -Ev '[{}$*]|^&|^$' || true; } \
-            | sort -u > images.txt
+          #
+          # Kustomize `images:` entries too (k8s/common/images and others), all in flow style here:
+          # {name: X, newName: Y, newTag: T, digest: D}. The reference is newName (else name), then
+          # newTag and digest. Entries without newTag only rename a registry and pin nothing: skipped.
+          {
+            git diff --unified=0 "$BASE_SHA" HEAD -- k8s \
+              | { grep -E '^\+[[:space:]]*(image|fullOverride):[[:space:]]*\S' || true; } \
+              | sed -E 's/^\+[[:space:]]*(image|fullOverride):[[:space:]]*//; s/^&[^[:space:]]+[[:space:]]+//; s/[[:space:]].*$//' \
+              | tr -d '\042\047' \
+              | { grep -Ev '[{}$*]|^&|^$' || true; }
+
+            git diff --unified=0 "$BASE_SHA" HEAD -- k8s \
+              | { grep -E '^\+[[:space:]]*-[[:space:]]*\{[[:space:]]*name:.*newTag:' || true; } \
+              | sed -E 's/^\+[[:space:]]*-[[:space:]]*\{//; s/\}.*$//' \
+              | tr -d '\042\047' \
+              | awk -F, '{
+                  name = ""; new = ""; tag = ""; digest = ""
+                  for (i = 1; i <= NF; i++) {
+                    key = substr($i, 1, index($i, ":") - 1); gsub(/[[:space:]]/, "", key)
+                    value = substr($i, index($i, ":") + 1); gsub(/[[:space:]]/, "", value)
+                    if (key == "name") name = value
+                    else if (key == "newName") new = value
+                    else if (key == "newTag") tag = value
+                    else if (key == "digest") digest = value
+                  }
+                  if (tag != "") print (new != "" ? new : name) ":" tag (digest != "" ? "@" digest : "")
+                }'
+          } | sort -u > images.txt
 
           echo 'Images to scan:'
           cat images.txt
