@@ -33,13 +33,39 @@ data "coder_parameter" "repo" {
 data "coder_parameter" "disk_size" {
   name         = "disk_size"
   display_name = "Home volume (GiB)"
+  description  = "The clone, its build outputs (Rust's target/: several GiB to tens of GiB), the Nix store, caches. Fixed at creation."
   type         = "number"
-  default      = "20"
+  default      = "50"
   mutable      = false
   order        = 2
   validation {
     min = 5
     max = 100
+  }
+}
+
+# The pod's memory, shared by the builds, rust-analyzer, code-server and Claude Code. Past it, the kernel kills the
+# biggest process (often rustc). Half of it is requested: the pod goes to a node that can hold it. Mutable: applied on
+# the next start. The nodes have 28 GiB (dike, hestia) and 91 GiB (hera): 24 GiB fits on hera only, in practice.
+data "coder_parameter" "memory" {
+  name         = "memory"
+  display_name = "Memory (GiB)"
+  description  = "At most. Rust builds of a few hundred crates, with rust-analyzer: 16 GiB."
+  type         = "number"
+  default      = "16"
+  mutable      = true
+  order        = 3
+  option {
+    name  = "8 GiB"
+    value = "8"
+  }
+  option {
+    name  = "16 GiB"
+    value = "16"
+  }
+  option {
+    name  = "24 GiB"
+    value = "24"
   }
 }
 
@@ -328,6 +354,11 @@ resource "kubernetes_deployment_v1" "main" {
             name  = "CODER_AGENT_TOKEN"
             value = coder_agent.main.token
           }
+          # Crates compiled at once: fewer than the node's 16 CPUs, so a clean build's peak memory stays within the limit
+          env {
+            name  = "CARGO_BUILD_JOBS"
+            value = "8"
+          }
           env {
             name  = "NIX_CONFIG"
             value = "experimental-features = nix-command flakes\nsandbox = false"
@@ -341,12 +372,14 @@ resource "kubernetes_deployment_v1" "main" {
               }
             }
           }
+          # Two CPUs reserved, the node's others when idle (no CPU limit: builds use them all)
           resources {
             requests = {
-              memory = "1Gi"
+              cpu    = "2"
+              memory = "${data.coder_parameter.memory.value / 2}Gi"
             }
             limits = {
-              memory = "8Gi"
+              memory = "${data.coder_parameter.memory.value}Gi"
             }
           }
           volume_mount {
