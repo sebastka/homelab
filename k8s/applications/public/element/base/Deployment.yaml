@@ -39,7 +39,7 @@ spec:
       containers:
         - name: element
           # Dockerfile: https://github.com/home-operations/containers/blob/main/apps/element/Dockerfile
-          image: docker.io/vectorim/element-web:v1.12.37@sha256:c2b5003ba626200e03064a1d4abbd8328e332a7352f125956fe57f085709ab8a
+          image: docker.io/vectorim/element-web:v1.12.38@sha256:12705b22eedb9345ea42b882e6296730b4c335e4dc02b7831ca2abeb79a9b99f
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
