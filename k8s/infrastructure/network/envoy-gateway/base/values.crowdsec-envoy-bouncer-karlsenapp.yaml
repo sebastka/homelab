@@ -57,7 +57,7 @@ httproute:
 
 referenceGrant:
   create: true
-  fromNamespaces: [jellyfin, homepage, paperless, tlsrpt, mailwatch, ferrocine, mcp-nixos, 24games, adibou2, metube, texel, n8n, coder]
+  fromNamespaces: [jellyfin, homepage, paperless, tlsrpt, mailwatch, ferrocine, mcp-nixos, 24games, adibou2, metube, texel, n8n, coder, caratv2]
 
 grafana:
   dashboard:

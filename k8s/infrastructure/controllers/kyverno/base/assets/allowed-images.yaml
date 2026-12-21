@@ -257,6 +257,9 @@
 # applications/utils/carat
 - ghcr.io/sebastka/carat
 
+# applications/utils/caratv2
+- ghcr.io/sebastka/caratv2
+
 # applications/utils/deluge
 # - ghcr.io/home-operations/deluge
 - ghcr.io/sebastka/deluge  # containers repo, apps/deluge: plugins fixed

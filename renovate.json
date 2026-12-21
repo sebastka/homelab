@@ -199,6 +199,12 @@
       "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d{1,2})\\.(?<patch>\\d{1,2})-(?<build>[a-f0-9]+)$"
     },
     {
+      "description": "caratv2's images are tagged sha-<commit>, which has no order, and with the commit's UTC date and time (YYYYMMDD-HHmmss): the year as major, so a new build is a minor or patch update and automerges",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/sebastka/caratv2"],
+      "versioning": "regex:^(?<major>\\d{4})(?<minor>\\d{2})(?<patch>\\d{2})-(?<build>\\d{6})$"
+    },
+    {
       "description": "nix-actions-runner's sha-<commit> tags have no order, so Renovate detected the image but never proposed an update. Its builds are also tagged with their UTC date and time (YYYYMMDD-HHmmss): the year as major, so a new build is a minor or patch update and automerges",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/sebastka/nix-actions-runner"],

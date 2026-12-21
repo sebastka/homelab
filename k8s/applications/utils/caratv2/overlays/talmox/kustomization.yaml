@@ -1,0 +1,12 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: caratv2
+
+configMapGenerator:
+  - {name: carat-env, files: [assets/carat.env]}
+
+resources:
+  - ../../base
+  - SealedSecret.carat-secrets.yaml  # OIDC_CLIENT_SECRET, POSTGRES_PASSWORD
+  - HTTPRoute.yaml

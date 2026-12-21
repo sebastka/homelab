@@ -10,6 +10,7 @@ spec:
     - {namespace: default,                       name: talmox}
     - {namespace: attic,                         name: talmox}
     - {namespace: carat,                         name: talmox}
+    - {namespace: caratv2,                       name: talmox}
     - {namespace: deluge,                        name: talmox}
     - {namespace: element-admin,                 name: talmox}
     - {namespace: glance,                        name: talmox}
