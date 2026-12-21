@@ -324,7 +324,7 @@ resource "kubernetes_deployment_v1" "main" {
         # volume's directories: Nix refuses a store whose directories have it
         init_container {
           name    = "nix-dir"
-          image   = "docker.io/codercom/enterprise-base:ubuntu@sha256:a04aeb8f8a3160d79c5cf86269b5f7bc599b81fe9b667997a6dd4a8b08b34c45"
+          image   = "docker.io/codercom/enterprise-base:ubuntu@sha256:6c8a14d74f30945ba3b03beae42b22ac5449e16a560f94497cf8fb1579f2fe9a"
           command = ["sh", "-c", "mkdir -p ${local.home}/.nix && chmod 0755 ${local.home}/.nix && chmod g-s ${local.home}/.nix"]
           security_context {
             allow_privilege_escalation = false
@@ -340,7 +340,7 @@ resource "kubernetes_deployment_v1" "main" {
         }
         container {
           name  = "dev"
-          image = "docker.io/codercom/enterprise-base:ubuntu@sha256:a04aeb8f8a3160d79c5cf86269b5f7bc599b81fe9b667997a6dd4a8b08b34c45"
+          image = "docker.io/codercom/enterprise-base:ubuntu@sha256:6c8a14d74f30945ba3b03beae42b22ac5449e16a560f94497cf8fb1579f2fe9a"
           # The agent reaches Coder inside the cluster, not through the public Gateway
           command = ["sh", "-c", replace(coder_agent.main.init_script, data.coder_workspace.me.access_url, "http://coder.coder.svc.cluster.local")]
           security_context {
