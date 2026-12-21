@@ -4,7 +4,7 @@ kind: Kustomization
 namespace: caratv2
 
 configMapGenerator:
-  - {name: carat-env, files: [assets/carat.env]}
+  - {name: carat-env, envs: [assets/carat.env]}
 
 resources:
   - ../../base
