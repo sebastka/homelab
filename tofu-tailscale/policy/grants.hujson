@@ -25,13 +25,31 @@
 				"*",
 			],
 		},
-		// Family: one host on the home LAN. Uncomment together with group:family in groups.hujson.
-		/*
+		// Family: Melanie's work VM (mkswork, k8s/applications/utils/mkswork), over SSH, through helios.
 		{
-			"src": ["group:family"],
-			"dst": ["192.168.0.3/32"],
-			"ip":  ["*"],
+			"src": [
+				"group:family",
+			],
+			"dst": [
+				"192.168.2.13/32",
+			],
+			"ip": [
+				"tcp:22",
+			],
 		},
-		*/
+		// Family: helios' DNS, which the tailnet uses for home.karlsen.fr (tailnet.tf), so that
+		// mkswork.home.karlsen.fr resolves.
+		{
+			"src": [
+				"group:family",
+			],
+			"dst": [
+				"192.168.0.1/32",
+			],
+			"ip": [
+				"tcp:53",
+				"udp:53",
+			],
+		},
 	],
 }

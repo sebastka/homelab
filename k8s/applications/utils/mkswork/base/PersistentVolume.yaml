@@ -1,0 +1,23 @@
+---
+# The system disk's volume: a directory on hera's NVMe, /var/mnt/mkswork-root (a Talos user volume, talos:
+# clusters/talmox/node/hera.home.karlsen.fr/02-volumes.yaml), without Longhorn: hostPath, as for the file VM
+# (infrastructure/storage/file), whose StorageClass (local-static) it uses. Reserved for the DataVolume's claim. Its
+# size isn't enforced: it sizes CDI's disk image (disk.img in it), on EPHEMERAL (128 GiB, shared with file's disk,
+# images and logs): keep it well under kubelet's disk-pressure threshold.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mkswork-system
+spec:
+  capacity: {storage: 48Gi}
+  accessModes: [ReadWriteOnce]
+  volumeMode: Filesystem
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-static
+  claimRef: {namespace: mkswork, name: mkswork-system}
+  hostPath: {path: /var/mnt/mkswork-root, type: Directory}
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - {key: kubernetes.io/hostname, operator: In, values: [hera]}

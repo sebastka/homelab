@@ -1,0 +1,25 @@
+---
+# The system disk: Ubuntu 26.10's server cloud image (stonking), a dated release checked against its SHA-256
+# (cloud-images.ubuntu.com, releases/streams/v1/com.ubuntu.cloud:released:download.json), imported once by CDI and
+# grown to the volume's size. Ubuntu upgrades itself from there (unattended-upgrades); 26.10 is supported until
+# July 2027: release-upgrade it to 27.04 before then. Changing the image here does not reinstall the VM: CDI only
+# imports into an empty volume. Never pruned or deleted by Argo.
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: mkswork-system
+  namespace: mkswork
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  source:
+    http:
+      url: https://cloud-images.ubuntu.com/releases/stonking/release-20261203/ubuntu-26.10-server-cloudimg-amd64.img
+      checksum: sha256:6a412b880c4ba62ce0a4834eebaf62dcc922471f186198871694284799e18680
+  storage:
+    accessModes: [ReadWriteOnce]
+    volumeMode: Filesystem
+    storageClassName: local-static
+    volumeName: mkswork-system  # PersistentVolume.yaml, bound at once (not waiting for a consumer)
+    resources:
+      requests: {storage: 48Gi}

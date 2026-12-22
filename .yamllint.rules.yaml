@@ -13,6 +13,7 @@ rules:
     forbid-explicit-octal: true
   comments:
     min-spaces-from-content: 1
+    ignore: [k8s/applications/utils/mkswork/base/assets/user-data.yaml]  # cloud-init needs #cloud-config, no space, as its first line
   braces:
     max-spaces-inside: 1
   colons:

@@ -1,0 +1,23 @@
+---
+# mkswork.home.karlsen.fr (nixos repo: hosts/helios/lan.nix). externalTrafficPolicy Local keeps the clients' addresses,
+# which the CiliumNetworkPolicy filters on.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mkswork
+  namespace: mkswork
+  labels:
+    arp.cilium.io/announce-service: default-arp-l2-announcement-policy
+    arp.cilium.io/ip-pool: default-arp-ip-pool
+  annotations:
+    lbipam.cilium.io/ips: 192.168.2.13
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/name: mkswork
+  ports:
+    - {name: ssh,        protocol: TCP, port: 22,  targetPort: 22}
+    - {name: http,       protocol: TCP, port: 80,  targetPort: 80}
+    - {name: https,      protocol: TCP, port: 443, targetPort: 443}
+    - {name: https-quic, protocol: UDP, port: 443, targetPort: 443}

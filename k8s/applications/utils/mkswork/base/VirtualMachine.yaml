@@ -1,0 +1,54 @@
+---
+# Melanie's work VM: Ubuntu 26.10 server, reached over SSH on the LAN (mkswork.home.karlsen.fr, Service.yaml), and from
+# her laptop through the tailnet's subnet router (tofu-tailscale: group:family). Its system disk is a separate resource
+# (DataVolume.yaml), so deleting or recreating the VM never takes it with it. On hera, where that disk is.
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: mkswork
+  namespace: mkswork
+spec:
+  runStrategy: Always  # Waits for the root disk's import on first start
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mkswork
+        app.kubernetes.io/component: workstation
+        app.kubernetes.io/part-of: mkswork
+        app.kubernetes.io/managed-by: kustomize
+    spec:
+      terminationGracePeriodSeconds: 120  # ACPI shutdown
+      nodeSelector: {kubernetes.io/hostname: hera}  # Its disk's node (PersistentVolume.yaml): Pending rather than anywhere else while hera is away
+      domain:
+        cpu: {cores: 4}  # KubeVirt requests a tenth of each core (400m), the rest is used when free
+        memory: {guest: 8Gi}
+        machine: {type: q35}
+        firmware: {bootloader: {efi: {secureBoot: false}}}  # UEFI (the cloud image's ESP), without Secure Boot
+        devices:
+          disks:
+            - {name: root, bootOrder: 1, disk: {bus: virtio}}
+            - {name: cloudinit, disk: {bus: virtio}}
+            # Read-only ISO disks, found by their serial (/dev/disk/by-id/virtio-<serial>) and read at each boot by
+            # mkswork-sssd-config (cloud-init below): their content is the one at the VM's start, so a rotated CA or
+            # password reaches the VM at its next restart.
+            - {name: cluster-ca, serial: cluster-ca, disk: {bus: virtio}}
+            - {name: ldap-bind, serial: ldap-bind, disk: {bus: virtio}}
+          interfaces:
+            # Masquerade: the VM sits behind its pod's address, only these ports forwarded (as Service.yaml). Clients
+            # appear as the pod's gateway, which is fine here: Cilium (CiliumNetworkPolicy.yaml) filters on their real
+            # addresses first.
+            - name: default
+              masquerade: {}
+              ports:
+                - {name: ssh, protocol: TCP, port: 22}
+                - {name: http, protocol: TCP, port: 80}
+                - {name: https, protocol: TCP, port: 443}
+                - {name: https-quic, protocol: UDP, port: 443}
+          rng: {}
+      networks:
+        - {name: default, pod: {}}
+      volumes:
+        - {name: root, dataVolume: {name: mkswork-system}}
+        - {name: cluster-ca, configMap: {name: cluster-ca-bundle}}  # trust-manager (Namespace.yaml's label): LLDAP's issuer, cluster-root-ca
+        - {name: ldap-bind, secret: {secretName: ldap-bind}}  # The LLDAP account mkswork's password (overlay: SealedSecret.ldap-bind.yaml)
+        - {name: cloudinit, cloudInitNoCloud: {secretRef: {name: cloud-init}}}  # assets/user-data.yaml (kustomization.yaml): over the 2048 bytes KubeVirt accepts inline

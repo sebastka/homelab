@@ -3,7 +3,9 @@
 		"group:admins": [
 			"sebastian@karlsen.fr",
 		],
-		"group:family":  [],
+		"group:family":  [
+			"melanie@karlsen.fr",
+		],
 		"group:friends": [],
 	},
 }

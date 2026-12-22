@@ -11,5 +11,18 @@
 				"192.168.0.40:8006",
 			],
 		},
+		// Family: mkswork over SSH and helios' DNS, nothing else on the LAN.
+		{
+			"src": "melanie@karlsen.fr",
+			"accept": [
+				"192.168.2.13:22",
+				"192.168.0.1:53",
+			],
+			"deny": [
+				"192.168.0.1:22",
+				"192.168.2.15:22",
+				"192.168.0.40:8006",
+			],
+		},
 	],
 }

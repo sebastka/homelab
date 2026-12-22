@@ -1,0 +1,28 @@
+---
+# The VM (its virt-launcher pod). DNS: the cluster-wide allow-dns-egress.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-mkswork
+  namespace: mkswork
+spec:
+  endpointSelector: {matchLabels: {app.kubernetes.io/name: mkswork}}
+  ingress:
+    - {fromCIDR: [192.168.0.0/16], toPorts: [ports: [{port: '22', protocol: TCP}, {port: '80', protocol: TCP}, {port: '443', protocol: TCP}, {port: '443', protocol: UDP}]]}
+    - {fromEndpoints: [{matchLabels: {k8s:io.kubernetes.pod.namespace: kubevirt, kubevirt.io: virt-api}}]}  # Console, VNC (virtctl)
+  egress:
+    - {toEntities: [world]}
+    - {toEndpoints: [{matchLabels: {k8s:io.kubernetes.pod.namespace: light-ldap, app.kubernetes.io/name: light-ldap}}], toPorts: [ports: [{port: '6360', protocol: TCP}]]}  # LDAPS: SSSD (passwords)
+---
+# CDI's importer, while it downloads the root disk's image
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-cdi-importer
+  namespace: mkswork
+spec:
+  endpointSelector: {matchLabels: {cdi.kubevirt.io: importer}}
+  ingress:
+    - {fromEndpoints: [{matchLabels: {k8s:io.kubernetes.pod.namespace: cdi, cdi.kubevirt.io: cdi-deployment}}], toPorts: [ports: [{port: '8443', protocol: TCP}]]}  # Progress
+  egress:
+    - {toEntities: [world], toPorts: [ports: [{port: '443', protocol: TCP}]]}  # cloud-images.ubuntu.com

@@ -22,3 +22,10 @@ apiVersion: v1alpha1
 kind: UserVolumeConfig
 name: file-root
 volumeType: directory
+---
+# The mkswork VM's system disk (k8s/applications/utils/mkswork: its PersistentVolume): /var/mnt/mkswork-root, as above.
+# Its disk image (48 GiB, sparse) shares EPHEMERAL's 128 GiB with file's, images and logs.
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: mkswork-root
+volumeType: directory

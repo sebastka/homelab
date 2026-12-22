@@ -1,0 +1,20 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mkswork
+
+resources:
+  - Namespace.yaml
+  - PersistentVolume.yaml
+  - DataVolume.yaml
+  - Job.disk-owner.yaml
+  - VirtualMachine.yaml
+  - Service.yaml
+  - CiliumNetworkPolicy.yaml
+
+# cloud-init's user data (VirtualMachine.yaml): public keys and scripts, nothing secret. No hash suffix: kustomize does not
+# rewrite KubeVirt's references, and cloud-init only reads it on first boot anyway.
+secretGenerator:
+  - name: cloud-init
+    files: [userdata=assets/user-data.yaml]
+    options: {disableNameSuffixHash: true}

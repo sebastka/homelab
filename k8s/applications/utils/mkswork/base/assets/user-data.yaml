@@ -1,0 +1,91 @@
+#cloud-config
+# mkswork's cloud-init (VirtualMachine.yaml: the cloud-init Secret, generated from this file by kustomization.yaml).
+# Read on first boot only (per instance: the VM's name): editing it later changes nothing on the VM; change users and
+# keys over SSH then. Public keys only, nothing secret.
+#
+# Passwords: the users' LLDAP ones, checked by SSSD against LLDAP (LDAPS, in the cluster) at each sudo and console
+# login, and cached for when LLDAP is away. Accounts stay local (these ones, from /etc/passwd: SSSD's proxy provider),
+# only their passwords come from LLDAP; SSH stays key-only. SSSD looks users up as LLDAP's read-only mkswork account
+# (infrastructure/auth/light-ldap: users.jq), as LLDAP refuses anonymous searches; its password comes from the VM's
+# ldap-bind disk, LLDAP's CA from its cluster-ca disk, both read at each boot (mkswork-sssd-config).
+---
+hostname: mkswork
+fqdn: mkswork.home.karlsen.fr
+prefer_fqdn_over_hostname: false
+ssh_pwauth: false
+disable_root: true
+users:
+  - name: melanie
+    gecos: Melanie
+    shell: /bin/bash
+    groups: [sudo]
+    sudo: 'ALL=(ALL) ALL'  # Her LLDAP password
+    lock_passwd: true  # No local password: LLDAP's (SSSD)
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJyTYr/L4U/WPclqmZpfU8PYFdF/dPS5yUujFw0IpvbE
+  - name: sebastian  # Administration
+    gecos: Sebastian
+    shell: /bin/bash
+    groups: [sudo]
+    sudo: 'ALL=(ALL) ALL'
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAoxPq4clSgW2SmYpvdlR7GWGOHF+Eo8ZNkmdvza0tmd openpgp:0x8BBC7DEF
+package_update: true
+package_upgrade: true
+packages: [qemu-guest-agent, python3, sssd-ldap, libpam-sss, libnss-sss]  # python3: 3.14 on 26.10 (python3-defaults)
+write_files:
+  - path: /usr/local/sbin/mkswork-sssd-config
+    permissions: '0755'
+    content: |
+      #!/bin/sh
+      # Writes SSSD's configuration from the VM's cluster-ca and ldap-bind disks (VirtualMachine.yaml).
+      set -eu
+      d=$(mktemp -d)
+      trap 'umount "$d/ca" "$d/bind" 2>/dev/null || true; rm -rf "$d"' EXIT
+      mkdir "$d/ca" "$d/bind"
+      mount -o ro /dev/disk/by-id/virtio-cluster-ca "$d/ca"
+      mount -o ro /dev/disk/by-id/virtio-ldap-bind "$d/bind"
+      install -m 0644 "$d/ca/cluster-root-ca.crt" /etc/sssd/cluster-ca-bundle.pem
+      password=$(cat "$d/bind/password")
+      umask 077
+      cat > /etc/sssd/sssd.conf.new <<EOF
+      [sssd]
+      services = nss, pam
+      domains = lldap
+
+      [domain/lldap]
+      # Accounts: the local ones (/etc/passwd); passwords: LLDAP's
+      id_provider = proxy
+      proxy_lib_name = files
+      auth_provider = ldap
+      ldap_uri = ldaps://light-ldap.light-ldap.svc.cluster.local:636
+      ldap_tls_reqcert = demand
+      ldap_tls_cacert = /etc/sssd/cluster-ca-bundle.pem
+      ldap_schema = rfc2307bis
+      ldap_search_base = ou=people,dc=karlsen,dc=fr
+      ldap_user_name = uid
+      ldap_default_bind_dn = uid=mkswork,ou=people,dc=karlsen,dc=fr
+      ldap_default_authtok_type = password
+      ldap_default_authtok = $password
+      cache_credentials = true
+      EOF
+      mv /etc/sssd/sssd.conf.new /etc/sssd/sssd.conf
+  - path: /etc/systemd/system/mkswork-sssd-config.service
+    content: |
+      [Unit]
+      Description=SSSD's configuration, from the VM's disks
+      Before=sssd.service
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/sbin/mkswork-sssd-config
+      [Install]
+      WantedBy=sssd.service
+runcmd:
+  - [systemctl, enable, --now, qemu-guest-agent]
+  - [systemctl, daemon-reload]
+  - [systemctl, enable, mkswork-sssd-config.service]
+  - [systemctl, start, mkswork-sssd-config.service]
+  - [pam-auth-update, --enable, sss]
+  - [systemctl, enable, sssd]
+  - [systemctl, restart, sssd]

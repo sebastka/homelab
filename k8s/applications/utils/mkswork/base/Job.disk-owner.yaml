@@ -1,0 +1,52 @@
+# The system disk's directory (PersistentVolume.yaml: a Talos user volume, created root-owned, 0755, with no setting
+# for its owner) handed to UID 107: CDI's importer and KubeVirt's QEMU, which write disk.img there. hostPath, so
+# neither fsGroup nor CDI can do it. A Sync hook: on each sync, a no-op once done. Not PostSync, which waits for every
+# resource to be healthy, the DataVolume included: never before its import, which needs this first.
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mkswork-disk-owner
+  namespace: mkswork
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation  # Replace the previous run rather than keeping one Job per sync
+spec:
+  backoffLimit: 4
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mkswork
+        app.kubernetes.io/component: disk-owner
+        app.kubernetes.io/part-of: mkswork
+        app.kubernetes.io/managed-by: kustomize
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsUser: 0  # chown: root, with CAP_CHOWN alone
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: chown
+          image: docker.io/library/busybox:1.38.0-musl@sha256:d08c8fa1bd2ff48a2e28bab531d5076edf66eed42730a526557206210ebe529c
+          command: [sh, -euc]
+          args:
+            - |
+              # Only while root owns it: chmod needs the owner (no CAP_FOWNER), so first, then chown
+              if [ "$(stat -c %u:%g /data)" != 107:107 ]; then
+                chmod 0770 /data
+                chown 107:107 /data
+              fi
+              ls -ldn /data
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL], add: [CHOWN]}
+          resources:
+            requests: {memory: 16Mi}
+            limits: {memory: 32Mi}
+          volumeMounts:
+            - {name: disk, mountPath: /data}
+      volumes:
+        - {name: disk, persistentVolumeClaim: {claimName: mkswork-system}}  # The DataVolume's claim (on hera, by the volume's node affinity): read-write once per node, so alongside CDI's importer or the VM
