@@ -11,7 +11,7 @@ resources:
 helmCharts:
   - name: paperless
     repo: oci://ghcr.io/sebastka/charts
-    version: 0.1.51
+    version: 0.1.52
     releaseName: paperless
     namespace: paperless
     valuesFile: values.yaml
