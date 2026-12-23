@@ -15,7 +15,7 @@ resources:
 
 # Tag and digest here: the chart names its image field `repo`, which Renovate's Helm values support doesn't read
 images:
-  - {name: ghcr.io/coder/coder, newTag: v2.40.2, digest: sha256:16a783a01a206a836e1fce306786b49f54c75b772aeb0fe98cc95853d033fdb5}
+  - {name: ghcr.io/coder/coder, newTag: v2.40.3, digest: sha256:607284a1fe8ff498d8376d0c6627f3d64ff2122c77ae0a038e2719debd914949}
 
 helmCharts:
   - name: coder
