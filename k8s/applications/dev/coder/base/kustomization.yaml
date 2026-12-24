@@ -20,7 +20,7 @@ images:
 helmCharts:
   - name: coder
     repo: https://helm.coder.com/v2
-    version: 2.40.3
+    version: 2.40.4
     releaseName: coder
     namespace: coder
     includeCRDs: true
