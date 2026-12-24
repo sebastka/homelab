@@ -39,7 +39,7 @@ spec:
       containers:
         - name: searxng
           # Dockerfile: https://github.com/searxng/searxng/blob/master/container/dist.dockerfile
-          image: docker.io/searxng/searxng:2026.12.22-3293be4ab@sha256:127768789e7e84ea56423af4c2d8c0033907cfa9f77a94a2e7e2789c062e3b89
+          image: docker.io/searxng/searxng:2026.12.23-d8ac114e2@sha256:a6f95ea67004427b18973163bebc6d4e43fe845cfa52710a0145490bf7721884
           command: ["/usr/local/searxng/.venv/bin/granian", "searx.webapp:app"]
           securityContext:
             allowPrivilegeEscalation: false
