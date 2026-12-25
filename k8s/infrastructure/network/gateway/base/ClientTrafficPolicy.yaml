@@ -15,4 +15,8 @@ spec:
   http3: {}
   tls:
     minVersion: '1.3'
-    ecdhCurves: [X25519MLKEM768]  # Hybrid post-quantum key exchange (ML-KEM-768 + X25519)
+    # Hybrid post-quantum key exchange (ML-KEM-768 + X25519) first, for every client offering it; classical X25519 and
+    # P-256 for those that don't (Android's apps, e.g. Jellyfin on the Google TV Streamer; older servers and monitors),
+    # refused from 2026-12-13 to 2026-12-25. No downgrade: TLS 1.3 signs the handshake, groups included, so an attacker
+    # can't strip ML-KEM from a client that offers it.
+    ecdhCurves: [X25519MLKEM768, X25519, P-256]
