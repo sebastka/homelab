@@ -65,7 +65,7 @@ template:
         # The runner's image too (*image). Tag: the build's UTC date and time, which Renovate can order (renovate.json).
         # 20261026-151029 was never published: it stands for the build of commit fc29392 (2026-10-26, then tagged
         # sha-fc293920041ce56bc41e94c49a76b1b752a0b028 only), pulled by its digest, until Renovate's first update.
-        image: &image ghcr.io/sebastka/nix-actions-runner:20261217-231846@sha256:d6d27da8ba1434dada45b36fd58904d8b39b1174b49abcfc5caced7170be25f5
+        image: &image ghcr.io/sebastka/nix-actions-runner:20261225-111821@sha256:9d49e8482c7e0025a0fae1d14e52e21f4d801dfcb04882f9d8642604edad0618
         command:
           - bash
           - -euc
