@@ -35,7 +35,7 @@ spec:
       containers:
         - name: mcp-nixos
           # https://github.com/utensils/mcp-nixos (flake.nix builds the image)
-          image: ghcr.io/utensils/mcp-nixos:3.2.0@sha256:4d41ab0a10fb419d8e9e77256aaeb06deaec1561fa86d3b3f2e92a27b34aa3c4
+          image: ghcr.io/utensils/mcp-nixos:3.2.1@sha256:f7cdcc56b5aba31dd08b528cf0cf06ae49c9263fda53bc0c6dd39d2bbd407fe6
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
