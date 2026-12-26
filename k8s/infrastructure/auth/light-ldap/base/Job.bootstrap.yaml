@@ -38,7 +38,7 @@ spec:
       initContainers:
         - name: init-schemas
           # Dockerfile: https://gitlab.com/gitlab-ci-utils/curl-jq/-/blob/main/Dockerfile
-          image: registry.gitlab.com/gitlab-ci-utils/curl-jq:5.0.3@sha256:eaf99ecea8b7e4fbbe161db8ba6fa2099a1d53b4e108926492d3c6577135b1f0
+          image: registry.gitlab.com/gitlab-ci-utils/curl-jq:5.0.4@sha256:27de31eea4079156fcc258c472adfb372821dbfd77e4c80395d1a2ddd7a1606e
           command: [/bin/sh, -c]
           args:
             - |
