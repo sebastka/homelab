@@ -74,7 +74,7 @@ spec:
             - {name: seed-volume,   mountPath: /seed, readOnly: true}
       containers:
         - name: qbittorrent
-          image: docker.io/qbittorrentofficial/qbittorrent-nox:5.3.1-1@sha256:e1f616788e97894585e831da5a104aa09c6d91526fd00d5d931fff047dc3d8bf
+          image: docker.io/qbittorrentofficial/qbittorrent-nox:5.3.2-1@sha256:6b5e82f11632e54ac0392b666f5592cdedfe2d4372eb55a02dcf35f906a12643
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
