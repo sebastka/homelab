@@ -4,7 +4,7 @@ kind: Component
 
 images:
   - {name: alpine,         newName: docker.io/library/alpine,  newTag: 3.25.1,          digest: sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e}
-  - {name: alpine/kubectl, newName: docker.io/alpine/kubectl,  newTag: 1.38.0,          digest: sha256:e76e68c8b9f3423f08ac5b601bccf1b15c7e1cc9e02bab147ac3fb064d7f4569}
+  - {name: alpine/kubectl, newName: docker.io/alpine/kubectl,  newTag: 1.38.0,          digest: sha256:3aadfa9152cc8d7aa76b75aa6104f4ee182b07013209d04a1b292aac83b65a5b}
   - {name: busybox,        newName: docker.io/library/busybox, newTag: 1.38.0-glibc,    digest: sha256:e4d2621adcb9d3faccbe09f959971a16c1b34e1fdeafa8b62d37f8b139abf67b}
   - {name: mariadb,        newName: dhi.io/mariadb,            newTag: 13.2.1-debian13, digest: sha256:937720f68dd137f36d70e14ea4668f8395c1a4814a14a91ac72045af3782b1d1}
   - {name: postgres,       newName: dhi.io/postgres,           newTag: 18.7-alpine3.24, digest: sha256:2bb1e6faef785433bc5f92c7ff1e34aed19439dca859322a017de86ea50a7ee2}
