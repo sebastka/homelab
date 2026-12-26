@@ -35,7 +35,7 @@ data "coder_parameter" "disk_size" {
   display_name = "Home volume (GiB)"
   description  = "The clone, its build outputs (Rust's target/: several GiB to tens of GiB), the Nix store, caches. Fixed at creation."
   type         = "number"
-  default      = "50"
+  default      = "10"
   mutable      = false
   order        = 2
   validation {
@@ -55,6 +55,10 @@ data "coder_parameter" "memory" {
   default      = "16"
   mutable      = true
   order        = 3
+  option {
+    name  = "4 GiB"
+    value = "4"
+  }
   option {
     name  = "8 GiB"
     value = "8"
@@ -354,10 +358,11 @@ resource "kubernetes_deployment_v1" "main" {
             name  = "CODER_AGENT_TOKEN"
             value = coder_agent.main.token
           }
-          # Crates compiled at once: fewer than the node's 16 CPUs, so a clean build's peak memory stays within the limit
+          # Crates compiled at once: one per 2 GiB of the pod's memory, at most 8 (fewer than the node's 16 CPUs), so a
+          # clean build's peak memory stays within the limit
           env {
             name  = "CARGO_BUILD_JOBS"
-            value = "8"
+            value = tostring(min(8, max(1, floor(data.coder_parameter.memory.value / 2))))
           }
           env {
             name  = "NIX_CONFIG"
