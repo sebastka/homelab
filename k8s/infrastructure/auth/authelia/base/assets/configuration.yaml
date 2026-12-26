@@ -189,11 +189,13 @@ identity_providers:
         default_policy: deny
         rules:
           - {policy: two_factor, subject: ['user:sebastian', 'user:alex.h']}
-      # coder: shells in the cluster and AI agents (applications/dev/coder), so by account only
+      # coder: shells in the cluster and AI agents (applications/dev/coder): sebastian, and the LLDAP group family, who use
+      # the same templates. Every workspace's Claude Code runs on sebastian's subscription (the claude-code Secret), family
+      # members' too, by choice.
       coder:
         default_policy: deny
         rules:
-          - {policy: two_factor, subject: ['user:sebastian']}
+          - {policy: two_factor, subject: ['user:sebastian', 'group:family']}
       # texel: like no_guests, plus the guests in the LLDAP group friends (the first matching rule wins). Others still get in through Texel's own invitations.
       texel:
         default_policy: two_factor
