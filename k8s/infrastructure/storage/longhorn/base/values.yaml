@@ -51,6 +51,18 @@ longhornManager:
     rollingUpdate:
       maxUnavailable: '35%'  # 1/3 node: serial upgrade of longhorn-manager pods
 
+# One leader, two warm standbys: one per node, enforced (the chart's default anti-affinity only prefers it). When a node
+# is drained (talos: upgrade.sh, talosctl reboot --drain), its replica stays Pending rather than doubling up elsewhere:
+# the cordoned node still counts as a domain (nodeTaintsPolicy: Ignore, the default), so the other two keep running
+# and it returns to its node once that one is back; with ScheduleAnyway, it would stay doubled up after the reboot.
+longhornGlobalManager:
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector: {matchLabels: {app: longhorn-global-manager}}
+      matchLabelKeys: [pod-template-hash]  # Only this revision's pods: a rolling update's old and new ones don't skew each other
+
 persistence:
   reclaimPolicy: Retain
   defaultClassReplicaCount: 2
