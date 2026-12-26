@@ -1,5 +1,6 @@
 # The store (deduplicated chunks); its database is in Postgres. Only builds missing from cache.nixos.org (upstream key
-# skipped at push), unused ones removed after 30 days (server.toml): a few tens of GB. Rebuildable, so no recurring
+# skipped at push), unused ones removed after 30 days (server.toml): more than 25Gi (each night's kernels, Rusty Teams...,
+# for x86_64 and aarch64); a full volume refuses every push (500). Rebuildable, so no recurring
 # backup (no recurring-job labels). The database (backed up nightly with the others) lists these chunks: after losing
 # the volume, empty the database too (drop and recreate `attic` in Postgres), or Attic serves paths it no longer has.
 ---
@@ -12,6 +13,6 @@ metadata:
     app.kubernetes.io/name: attic
 spec:
   accessModes: [ReadWriteOncePod]
-  resources: {requests: {storage: 25Gi}}
+  resources: {requests: {storage: 50Gi}}  # Grown by Longhorn (allowVolumeExpansion), never shrunk
   storageClassName: longhorn-encrypted
   volumeName: attic-data-pv
