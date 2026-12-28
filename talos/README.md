@@ -92,6 +92,10 @@ topf apply          # writes the new installer image; no version change yet
 
 Kubernetes is upgraded separately, and minor versions go through `talosctl upgrade-k8s`.
 
+A Kubernetes minor version can't be rolled back, so check before each one that the components closest to it support it: Cilium (its docs' tested Kubernetes versions), KubeVirt (sig-release's k8s support matrix), Envoy Gateway (its compatibility matrix) and Argo CD (its tested Kubernetes versions), plus the release's urgent upgrade notes and `apiserver_requested_deprecated_apis`. Then `talosctl upgrade-k8s --to <version> --dry-run` first.
+
+**1.38, on hold (2026-12-28):** 1.38.0 passes the checks (Talos 1.15 supports it; no removed flags or APIs in use; Authelia's OIDC RSA key is 4096 bits, the new maximum), but Cilium 1.20 is tested up to 1.36, KubeVirt 1.10 is built for 1.36, and Envoy Gateway 1.10 and Argo CD 3.6 up to 1.37, all at their latest releases. Upgrade once 1.38.1 is out and those list 1.38.
+
 ## Adding a bare-metal NUC
 
 One node at a time; each one joins etcd as it is applied. hestia is used as the example.
