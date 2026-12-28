@@ -119,6 +119,20 @@ appsec:
     - {name: CUSTOM_HOSTNAME, value: talmox-appsec}
 
 config:
+  parsers:
+    s02-enrich:
+      # Texel reads its discs in blocks, each with its own URL, and its library shows a picture per game: a crawl, to
+      # crowdsecurity/http-crawl-non_statics, which put its players behind a captcha within a minute. What it answers with
+      # success is left out of every scenario; refused or unknown URLs (400, 401, 403, 404) still count, as do its other paths.
+      # Named to run after http-logs.yaml, by file name.
+      texel-whitelist.yaml: |
+        name: talmox/texel-whitelist
+        description: Texel's disc blocks and pictures, served
+        filter: evt.Meta.service == 'http' && evt.Meta.target_fqdn == 'texel.karlsen.app'
+        whitelist:
+          reason: Texel's disc blocks and pictures
+          expression:
+            - evt.Meta.http_verb in ['GET', 'HEAD'] && evt.Meta.http_status in ['200', '206', '304'] && evt.Parsed.request matches '^/api/games/[0-9a-f]+/(files/[0-9]+/blocks/[0-9]+|images/[a-z0-9_-]+)$'
   profiles.yaml: |
     name: default_captcha_remediation
     filters:
