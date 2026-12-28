@@ -1,0 +1,50 @@
+---
+# The disks' SMART data as metrics, for alerts. Talos collects it too (DiskSMARTConfig, talos: all/24-smart.yaml), but
+# only as resources (talosctl get smart), which nothing alerts on.
+image:
+  tag: v0.15.0@sha256:a76e08dbf5db4781fefd1ed81c65ad46ae8d2849dae6b6d3acebcde2fc4e59d6
+
+config:
+  # The NVMe disks only: not hera's /dev/sd*, Longhorn's iSCSI devices (one per attached volume), which report no SMART
+  # data and come and go with the volumes. The file VM's Samsung 9100 PRO is passed through, so not visible here.
+  device_exclude: '^(/dev/)?sd[a-z]+$'
+
+rbac:
+  create: false  # It only binds the long-gone PodSecurityPolicy ClusterRole; the exporter needs no API access
+
+resources:
+  requests: {memory: 32Mi}
+  limits: {memory: 128Mi}
+
+serviceMonitor:
+  enabled: true  # VictoriaMetrics' operator turns it into a VMServiceScrape
+  interval: 5m  # SMART values move slowly; the exporter itself rescans at most every 120 s
+
+prometheusRules:
+  enabled: true  # VictoriaMetrics' operator turns it into a VMRule
+  rules:
+    # The chart's rules fire after 1 minute: lengthened, so a single odd reading doesn't page
+    smartCTLDeviceMediaErrors: {for: 15m}
+    smartCTLDeviceCriticalWarning: {for: 15m}
+    smartCTLDeviceAvailableSpareUnderThreshold: {for: 1h}
+    smartCTLDeviceStatus: {for: 15m}
+    smartCTLDInterfaceSlow: {for: 1h}  # A PCIe link that renegotiated slower (cable-free NVMe: usually a seating or power-saving issue)
+    # Above 60 °C, the chart's threshold, under load already (hera's Corsair idles at 58 °C, 2026-12): the drives throttle
+    # from about 70 °C
+    smartCTLDDeviceTemperature:
+      expr: smartctl_device_temperature{temperature_type="current"} > 70
+      for: 15m
+      annotations:
+        summary: Device temperature above 70 °C
+        description: Device {{ $labels.device }} on instance {{ $labels.instance }} has been above 70 °C for 15 minutes
+    # Rated endurance used (NVMe "percentage used"): hera's system disk was at 30% after ~14 months (2026-12)
+    smartCTLDeviceWear:
+      enabled: true
+      alert: SmartCTLDeviceWear
+      expr: smartctl_device_percentage_used > 80
+      for: 1h
+      annotations:
+        summary: Device has used more than 80% of its rated endurance
+        description: Device {{ $labels.device }} on instance {{ $labels.instance }} has used {{ $value }}% of its rated write endurance
+      labels:
+        severity: warning

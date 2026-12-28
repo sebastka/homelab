@@ -1,0 +1,11 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-smartctl-exporter
+  namespace: smartctl-exporter
+spec:
+  endpointSelector: {matchLabels: {app.kubernetes.io/name: prometheus-smartctl-exporter}}
+  ingress:
+    - {fromEndpoints: [{matchLabels: {k8s:io.kubernetes.pod.namespace: monitoring, app.kubernetes.io/name: vmagent}}], toPorts: [ports: [{port: '9633', protocol: TCP}]]}  # vmagent scraping
+  egress: []  # It only reads the local disks

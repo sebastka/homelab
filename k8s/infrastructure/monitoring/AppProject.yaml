@@ -13,6 +13,7 @@ spec:
     - {namespace: grafana,        name: talmox}
     - {namespace: metrics-server, name: talmox}
     - {namespace: monitoring,     name: talmox}
+    - {namespace: smartctl-exporter, name: talmox}
     - {namespace: stork,          name: talmox}
     # - {namespace: tempo,          name: talmox}
     - {namespace: victoria-logs,  name: talmox}

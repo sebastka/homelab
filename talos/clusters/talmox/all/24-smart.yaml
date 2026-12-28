@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.15/website/content/v1.15/schemas/config.schema.json
+# SMART health of the disks (Talos 1.15+), as SMARTStatus resources: talosctl get smart. Talos' default for new
+# configs; stated here so it's ours rather than a topf default. Removing the document stops the collection. Alerts come
+# from the smartctl exporter (k8s/infrastructure/monitoring/smartctl-exporter), as Talos exports no metrics.
+---
+apiVersion: v1alpha1
+kind: DiskSMARTConfig
+interval: 30m

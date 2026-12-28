@@ -1,0 +1,14 @@
+---
+# privileged: smartctl reads the disks' SMART data through raw device access (ioctls on /dev/nvme*), which only a
+# privileged container gets.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: smartctl-exporter
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/audit-version: latest
+    pod-security.kubernetes.io/warn: privileged
+    pod-security.kubernetes.io/warn-version: latest

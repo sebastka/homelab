@@ -125,6 +125,9 @@
 # infrastructure/monitoring/metrics-server
 - registry.k8s.io/metrics-server/metrics-server
 
+# infrastructure/monitoring/smartctl-exporter
+- quay.io/prometheuscommunity/smartctl-exporter
+
 # infrastructure/monitoring/prometheus-operator-crds
 
 # infrastructure/monitoring/stork
