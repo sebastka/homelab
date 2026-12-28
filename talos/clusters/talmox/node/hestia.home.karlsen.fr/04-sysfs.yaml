@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.14/website/content/v1.14/schemas/config.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.15/website/content/v1.15/schemas/config.schema.json
 # The I226-V's (igc) receive losses (rx_missed_errors: 0.1-0.3% of received packets on enp85s0, 2026-10-20).
 #
 # The cause: PCIe ASPM L1 (and its L1.1 substate) on the cards' links. While the link sleeps, the card waits before

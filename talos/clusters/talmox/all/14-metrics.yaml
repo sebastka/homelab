@@ -1,11 +1,5 @@
-# Expose etcd metrics on all interfaces, so that they can be scraped by the prometheus operator
-# - https://docs.siderolabs.com/kubernetes-guides/monitoring-and-observability/etcd-metrics
-# etcd is still configured under v1alpha1; the control plane components have their own documents.
----
-cluster:
-  etcd:
-    extraArgs:
-      listen-metrics-urls: http://0.0.0.0:2381
+# The controller manager's and scheduler's metrics on every interface, scraped by the Prometheus operator. etcd's:
+# control-plane/10-etcd.yaml.tpl.
 ---
 apiVersion: v1alpha1
 kind: KubeControllerManagerConfig

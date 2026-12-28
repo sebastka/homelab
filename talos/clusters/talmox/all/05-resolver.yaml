@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.14/website/content/v1.14/schemas/config.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.15/website/content/v1.15/schemas/config.schema.json
 # Search domains handed to the nodes and, through kubelet, to every pod.
 #
 # `karlsen.fr` is deliberately left out. The zone is hosted on Cloudflare, which answers

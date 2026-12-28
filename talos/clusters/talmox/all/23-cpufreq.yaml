@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.14/website/content/v1.14/schemas/config.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.15/website/content/v1.15/schemas/config.schema.json
 # The CPUs' energy/performance preference (intel_pstate, HWP): balance_power rather than the default
 # balance_performance, which turbo-boosts single cores to their maximum (5.4 GHz on hera) for any small task.
 # Those sub-second bursts took hera's hottest core from ~52 °C to 60-90 °C at ~7% load, and its fan chased each

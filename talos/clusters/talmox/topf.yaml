@@ -1,6 +1,6 @@
 # https://postfinance.github.io/topf/main/configuration/
 # https://postfinance.github.io/topf/main/configuration-model/
-# https://docs.siderolabs.com/talos/v1.14/reference/configuration/v1alpha1/config
+# https://docs.siderolabs.com/talos/v1.15/reference/configuration/v1alpha1/config
 #
 # Patches live next to this file and are merged in this order:
 #   all/ -> control-plane/ -> node/<host>/ , lexicographically within each folder.
@@ -10,7 +10,7 @@ clusterEndpoint: https://192.168.1.200:6443
 # Minor upgrades go through `talosctl upgrade-k8s`, which validates skew and rolls the
 # components in order; this field is updated afterwards so `topf apply` does not revert it.
 kubernetesVersion: 1.37.2
-talosVersion: 1.14.6
+talosVersion: 1.15.0
 
 # topf derives the installer image from the fields below:
 #   <factory>/<platform>-installer[-secureboot]/<schematicId>:v<talosVersion>

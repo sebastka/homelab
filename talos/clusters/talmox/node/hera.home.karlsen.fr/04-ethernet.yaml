@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.14/website/content/v1.14/schemas/config.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.15/website/content/v1.15/schemas/config.schema.json
 # The I226-V's (igc) receive ring at its maximum, as on the NUC 16s (node/dike.home.karlsen.fr/05-ethernet.yaml).
 # Check: talosctl -n hera get ethernetstatus enp87s0 -o yaml    (rings: rx: 4096)
 ---

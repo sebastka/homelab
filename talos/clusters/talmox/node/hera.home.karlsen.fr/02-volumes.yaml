@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.14/website/content/v1.14/schemas/config.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.15/website/content/v1.15/schemas/config.schema.json
 # The Corsair MP600 Micro (1 TB) for everything Talos keeps, as on the NUC 16s: Longhorn's user volume shares the system
 # disk (all/13-longhorn.yaml), never the Samsung 9100 PRO, which is the file VM's (./03-vfio.yaml).
 #
@@ -17,7 +17,7 @@ provisioning:
 # The file VM's system disk (k8s/infrastructure/storage/file: its PersistentVolume): a directory on EPHEMERAL,
 # /var/mnt/file-root, so the VM's disk image sits on this NVMe without Longhorn in between. EPHEMERAL's encryption
 # covers it. Wiped with EPHEMERAL (talosctl reset): the VM is then reinstalled (nixos repo: hosts/file).
-# - https://docs.siderolabs.com/talos/v1.14/reference/configuration/block/uservolumeconfig
+# - https://docs.siderolabs.com/talos/v1.15/reference/configuration/block/uservolumeconfig
 apiVersion: v1alpha1
 kind: UserVolumeConfig
 name: file-root

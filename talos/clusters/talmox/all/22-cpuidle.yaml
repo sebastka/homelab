@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.14/website/content/v1.14/schemas/config.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.15/website/content/v1.15/schemas/config.schema.json
 # No C3 (C3_ACPI, 1048 us to wake), for power: the CPUs wake about every 0.5 ms, more often than C3's round trip.
 # Package power 21 -> 18 W without it (measured on hera, 2026-10-20). It was also the first suspect for the NUC 16s'
 # receive losses, which it didn't reduce (node/<host>/04-sysfs.yaml has the real cause).

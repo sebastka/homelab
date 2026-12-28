@@ -134,7 +134,7 @@ One node at a time; each one joins etcd as it is applied. hestia is used as the 
   releases.
 - **Schematic IDs are computed from the schematic file**, not copied around. `topf schematic-ids`
   must keep printing
-  `a0e669220b6b31597a405507ddd55d5c9aa532811f70815113caea19e2e5a249`. A different ID means a
+  `dd7c937bc90428494f49507a2be59690666b0c99ff2496eae59c493912019002`. A different ID means a
   different installer image, i.e. a reinstall on the next upgrade. New schematics the factory has
   never seen need one run with `--submit-to-factory`.
 - **OIDC is structured authentication config, not flags.** kube-apiserver refuses every

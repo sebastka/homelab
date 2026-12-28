@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.14/website/content/v1.14/schemas/config.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.15/website/content/v1.15/schemas/config.schema.json
 # Thunderbolt 4 networking: a mesh of three direct cables between the nodes (node/<host>/10-thunderbolt-mesh.yaml).
 # The modules come from the siderolabs/thunderbolt extension in schematic.yaml. thunderbolt_net creates a link per
 # connected peer, renamed enx<MAC> by the kernel.
