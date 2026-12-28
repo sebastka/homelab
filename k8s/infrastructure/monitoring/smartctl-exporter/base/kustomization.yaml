@@ -15,8 +15,15 @@ helmCharts:
     namespace: smartctl-exporter
     valuesFile: values.yaml
 
-# The chart sets no probes: the exporter's landing page, which doesn't trigger a disk scan
 patches:
+  # The chart's templates set no namespace, and the namespace above doesn't reach a chart's output: without this, they
+  # land in the destination's (default), whose restricted Pod Security refuses the privileged pods
+  - target: {kind: (ServiceAccount|Service|DaemonSet|PrometheusRule|ServiceMonitor)}
+    patch: |-
+      - op: add
+        path: /metadata/namespace
+        value: smartctl-exporter
+  # The chart sets no probes: the exporter's landing page, which doesn't trigger a disk scan
   - target: {kind: DaemonSet}
     patch: |-
       - op: add
