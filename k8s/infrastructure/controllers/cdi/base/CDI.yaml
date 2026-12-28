@@ -8,7 +8,11 @@ spec:
   config:
     featureGates:
       - HonorWaitForFirstConsumer
-    scratchSpaceStorageClass: longhorn-encrypted  # Where uploads and imports are unpacked: without it, a DataVolume's own class, which a static one (local-static: storage/file) can't provide. Encrypted: it holds the uploaded image (file's: its secrets in /persist).
+    # Where uploads and imports are unpacked: without it, a DataVolume's own class, which a static one (local-static:
+    # storage/file) can't provide. Encrypted: it holds the uploaded image (file's: its secrets in /persist). Disposable
+    # (reclaimPolicy Delete): CDI deletes the scratch claim once the import is done, and the volume goes with it; with
+    # longhorn-encrypted (Retain), each import left its volume behind (mkswork's: 50 GiB on 2 nodes, until 2026-12-28).
+    scratchSpaceStorageClass: longhorn-encrypted-disposable
   imagePullPolicy: IfNotPresent
   infra:
     nodeSelector:
