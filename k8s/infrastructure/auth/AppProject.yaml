@@ -10,6 +10,10 @@ spec:
     - {namespace: default,    name: talmox}
     - {namespace: light-ldap, name: talmox}
     - {namespace: authelia,   name: talmox}
+    # users' RoleBindings (log-reader)
+    - {namespace: texel,                name: talmox}
+    - {namespace: crowdsec,             name: talmox}
+    - {namespace: envoy-gateway-system, name: talmox}
   clusterResourceWhitelist:
     - {group: '', kind: Namespace}
     - {group: rbac.authorization.k8s.io, kind: ClusterRole}         # Needed by users

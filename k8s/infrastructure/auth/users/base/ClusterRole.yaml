@@ -6,3 +6,12 @@ metadata:
 rules:
   - {apiGroups: [""], resources: [pods, services, nodes], verbs: [get, list, watch]}
   - {apiGroups: [apps], resources: [deployments, replicasets], verbs: [get, list, watch]}
+---
+# Bound per namespace only (RoleBinding.log-reader.yaml). No Secrets, no exec, no writes.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: log-reader
+rules:
+  - {apiGroups: [""], resources: [pods], verbs: [get, list]}
+  - {apiGroups: [""], resources: [pods/log], verbs: [get]}
