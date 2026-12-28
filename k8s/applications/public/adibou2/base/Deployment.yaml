@@ -34,7 +34,7 @@ spec:
         - name: adibou2
           # Dockerfile: https://github.com/sebastka/adibou2/blob/master/Dockerfile
           # The site and the game's optimized data (574 MB, in the image), no state.
-          image: ghcr.io/sebastka/adibou2:edge@sha256:98e04ea523b41dbe265051f4450630bb09292c102a8e7307a1a28f73cbdabac1
+          image: ghcr.io/sebastka/adibou2:edge@sha256:6b78cd700988979c066902a1538bc24f11733471f76396b86e4ecb9b5a0bd68c
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
