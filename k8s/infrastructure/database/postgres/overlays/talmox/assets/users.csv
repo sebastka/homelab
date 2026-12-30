@@ -11,6 +11,7 @@
 user,database,privileges
 attic,attic,ALL
 carat,carat,ALL
+carat_app,carat,CONNECT
 coder,coder,ALL
 crowdsec,crowdsec,ALL
 ferrocine,ferrocine,ALL
