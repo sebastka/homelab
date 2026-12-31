@@ -7,7 +7,7 @@ set -eu
 # with the plan for the terminal.
 
 # Set by .envrc, so their absence means direnv did not run.
-REQUIRED_VARS='TF_VAR_state_encryption_passphrase N8N_API_KEY TF_VAR_anthropic_api_key TF_VAR_imap_user TF_VAR_imap_password TF_VAR_carat_api_key'
+REQUIRED_VARS='TF_VAR_state_encryption_passphrase N8N_API_KEY TF_VAR_anthropic_api_key TF_VAR_imap_user TF_VAR_imap_password TF_VAR_carat_api_key TF_VAR_carat_readonly_api_key TF_VAR_carat_audit_hints'
 
 main()
 {

@@ -61,3 +61,19 @@ resource "n8n_credential" "carat" {
   })
   data_wo_version = 1
 }
+
+variable "carat_readonly_api_key" {
+  description = "Carat API key (Settings → API keys: MCP, read only), for the audit"
+  type        = string
+  sensitive   = true
+  ephemeral   = true
+}
+
+resource "n8n_credential" "carat_readonly" {
+  name = "Carat MCP (read only)"
+  type = "httpBearerAuth"
+  data_wo = jsonencode({
+    token = var.carat_readonly_api_key
+  })
+  data_wo_version = 1
+}

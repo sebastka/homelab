@@ -36,6 +36,8 @@ locals {
         # Leave the message as it is: read or not, it is taken once, by its UID.
         postProcessAction = "nothing"
         format            = "simple"
+        # PDF attachments go to the agent (passthroughBinaryPdfs).
+        downloadAttachments = true
         options = {
           # Every message, read or not; trackLastMessageId keeps it to those after the last one seen.
           customEmailConfig  = "[\"ALL\"]"
@@ -49,7 +51,7 @@ locals {
   # Generic on purpose: what carat records, and how, Claude learns from the descriptions of carat's
   # tools, which its MCP server sends.
   carat_mail_system_message = <<-EOT
-    You keep carat, the user's travel tracker, up to date from their emails. Carat's tools, and their descriptions, tell you what it records and how.
+    You keep carat, the user's travel tracker, up to date from their emails. Carat's tools, and their descriptions, tell you what it records and how. The email's PDF attachments are given to you as documents: read them too.
 
     Most emails come from the user's travel folders. Some are emails the user sent (their own address in From). Most sent emails are not about travel; and a request the user sent is not yet a fact: record only what has been confirmed, not what they asked for.
 
@@ -123,6 +125,8 @@ resource "n8n_workflow" "carat_mail" {
         text       = "=From: {{ $json.from }}\nTo: {{ $json.to }}\nDate: {{ $json.date }}\nSubject: {{ $json.subject }}\n\n{{ $json.textPlain || $json.textHtml }}"
         options = {
           systemMessage = local.carat_mail_system_message
+          # The message's PDF attachments go to Claude as documents; other attachments do not.
+          passthroughBinaryPdfs = true
         }
       }
     },

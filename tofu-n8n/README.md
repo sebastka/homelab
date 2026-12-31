@@ -13,6 +13,7 @@ Not managed here (yet): projects, users, tags and the instance's settings. Workf
 | `credentials.tf`    | Credentials, sent write-only                                         |
 | `workflows.tf`      | One `n8n_workflow` per file in `workflows/`                          |
 | `carat-mail.tf`     | Carat from travel mail: the IMAP triggers, and the agent they call   |
+| `carat-mail-audit.tf` | Travel mail audit: a one-off check of past mail against carat, read only |
 | `scripts/`          | `imap-folders.sh`: the mailbox's folders, for `carat-mail.tf`        |
 | `workflows/`        | The workflows, as n8n's editor exports them (⋯ → Download)           |
 | `outputs.tf`        | Each workflow's n8n id                                               |
@@ -37,6 +38,8 @@ Everything is in **`secrets.sops.yaml`**, committed PGP-encrypted; `.envrc` expo
 | `anthropic_api_key`           | `TF_VAR_anthropic_api_key`           |
 | `imap_user`, `imap_password`  | `TF_VAR_imap_user`, `TF_VAR_imap_password` |
 | `carat_api_key`               | `TF_VAR_carat_api_key`               |
+| `carat_readonly_api_key`      | `TF_VAR_carat_readonly_api_key`      |
+| `carat_audit_hints`           | `TF_VAR_carat_audit_hints`           |
 
 The API key is `tofu-n8n` in n8n's **Settings → n8n API**, with the scopes of what this root manages (workflows, credentials, tags). The provider reads it itself, so it reaches neither state nor the plan file. To replace it, create a new key, put it into `secrets.sops.yaml`, then delete the old one.
 
@@ -48,10 +51,18 @@ The mailbox (`Domeneshop IMAP`) and carat's key (`Carat MCP`, made in carat's Se
 
 `carat-mail.tf`, written in HCL rather than exported: each new message in `INBOX/Travels` or any folder below it, and each one in `Sent`, goes to Claude, which updates carat through its MCP server with every tool, updates and deletions included. Two workflows:
 
-- **Travel mail in**: one IMAP trigger per folder, as a trigger watches one folder. The folders are read from the server at each plan (`scripts/imap-folders.sh`, an `external` data source using the IMAP login from `.envrc`), so a new subfolder gets its trigger at the next apply. Each message is taken once, by UID, whether it was read or not, and left as it is. Each folder is one IMAP connection while the workflow is published.
+- **Travel mail in**: one IMAP trigger per folder, as a trigger watches one folder. The folders are read from the server at each plan (`scripts/imap-folders.sh`, an `external` data source using the IMAP login from `.envrc`), so a new subfolder gets its trigger at the next apply. Each message is taken once, by UID, whether it was read or not, and left as it is. Attachments are downloaded, and the PDFs among them go to Claude as documents; others are ignored. Each folder is one IMAP connection while the workflow is published.
 - **Carat from travel mail**: Claude and carat's tools, called by the first for each message. n8n only runs a called workflow's published version, so it is always published; it listens to nothing itself.
 
 Edits made to either in the editor are overwritten by the next apply.
+
+## Travel mail audit
+
+`carat-mail-audit.tf`: a one-off check of the mail already in `INBOX/Travels/Flights/ST` and `Sent` against carat, read only. Each message is sorted by Claude Haiku 5.5 (relevant to carat or not), from hints kept in `secrets.sops.yaml` (`carat_audit_hints`) rather than here; the relevant ones are checked by Claude Sonnet 5.6 with a read-only carat key (`Carat MCP (read only)`), which answers `OK`, `MISSING`, `MISMATCH` or `UNCLEAR` and what it would change. Every message gets a row in the data table `Travel mail audit` (Overview → Data tables), the report.
+
+- **Run it by hand**, one trigger at a time: Execute workflow, then choose the trigger. Never publish it: its triggers read the whole folder at each connection.
+- **Stop it any time**: a new run skips the messages the table already has. Stopping after a few dozen messages is the way to check the verdicts and the cost per message before the rest.
+- **To run it again from scratch**, empty the table.
 
 ## Workflows
 
