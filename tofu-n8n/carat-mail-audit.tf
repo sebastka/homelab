@@ -30,6 +30,8 @@ locals {
 
     Some emails are ones the user sent (their own address in From): a request they sent is not a fact, only what has been confirmed is. Dates in emails are local to the place they describe; the email's own date is only when it was sent.
 
+    When you call a tool, leave out the optional arguments you do not need: never pass null or an empty string for them. Dates are YYYY-MM-DD.
+
     Look in carat for what the email states, then answer. The first line is one word:
     - OK: carat has it, and it agrees.
     - MISSING: carat does not have it.
