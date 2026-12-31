@@ -33,7 +33,7 @@ spec:
       containers:
         - name: carat
           # Dockerfile: https://github.com/sebastka/caratv2/blob/master/Dockerfile
-          image: ghcr.io/sebastka/caratv2:20261231-134314@sha256:eab4befb3b714561cf540802dc9fbf87dee81e8abb3deaad0b86ebf416472f56
+          image: ghcr.io/sebastka/caratv2:20261231-184807@sha256:b3dbf644e5c2a2f00f71333617f78f13c826dc0397edcb3bf7c07620bb308982
           envFrom:
             - configMapRef: {name: carat-env}  # OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_ACCOUNT_URL
             - secretRef: {name: carat-secrets}  # OIDC_CLIENT_SECRET, POSTGRES_PASSWORD (carat), POSTGRES_APP_PASSWORD (carat_app), ANTHROPIC_API_KEY (the AI assistant, on when set)
