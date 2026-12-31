@@ -262,9 +262,10 @@ resource "n8n_workflow" "carat_audit" {
             mappingMode = "defineBelow"
             value = merge(local.carat_audit_row, {
               relevant = true
-              # The first word, without punctuation ("OK:" → OK). Any other first word means an unfinished
-              # answer (the model stopped on a thought): INCOMPLETE, to delete and check again.
-              verdict = "={{ (w => ['OK', 'MISSING', 'MISMATCH', 'UNCLEAR'].includes(w) ? w : 'INCOMPLETE')($json.output.trim().split(/\\s/)[0].replace(/[^A-Za-z]/g, '').toUpperCase()) }}"
+              # Without thinking, the model often reasons first and gives its verdict on a later line: the
+              # first line that is only a verdict word (punctuation and markdown aside), else the first
+              # line starting with one ("UNCLEAR: …"). Neither: INCOMPLETE, to delete and check again.
+              verdict = "={{ (($json.output.match(/^[\\W_]*(OK|MISSING|MISMATCH|UNCLEAR)[\\W_]*$/m) || $json.output.match(/^[\\W_]*(OK|MISSING|MISMATCH|UNCLEAR)\\b/m) || [])[1]) || 'INCOMPLETE' }}"
               details = "={{ $json.output }}"
             })
             matchingColumns       = []
