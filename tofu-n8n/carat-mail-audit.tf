@@ -81,9 +81,11 @@ resource "n8n_workflow" "carat_audit" {
   nodes = jsonencode(concat(
     [
       for i, slice in local.carat_audit_slices : {
-        name        = "${slice.folder}, ${slice.label}"
-        type        = "n8n-nodes-base.emailReadImap"
-        typeVersion = 2.2
+        name = "${slice.folder}, ${slice.label}"
+        type = "n8n-nodes-base.emailReadImap"
+        # 2.0, not 2.2: since 2.1 the trigger hands its messages over in batches of 20, and a manual
+        # run takes the first batch only. 2.0 hands over the whole slice at once.
+        typeVersion = 2
         position    = [0, i * 200]
         parameters = {
           mailbox             = slice.folder
@@ -96,7 +98,6 @@ resource "n8n_workflow" "carat_audit" {
               slice.since == null ? [] : [["SINCE", slice.since]],
               [["BEFORE", slice.before], ["SMALLER", 5000000]],
             ))
-            trackLastMessageId = false
           }
         }
         credentials = { imap = { id = n8n_credential.imap.id, name = n8n_credential.imap.name } }
@@ -180,6 +181,13 @@ resource "n8n_workflow" "carat_audit" {
         type        = "@n8n/n8n-nodes-langchain.agent"
         typeVersion = 3.1
         position    = [1240, -100]
+        # Now and then the API refuses a thinking block that n8n's agent sends back altered ("bound
+        # to a different conversation"): try again, and if it still fails, write no row and go on,
+        # so that the next run of the slice takes the message again.
+        retryOnFail      = true
+        maxTries         = 3
+        waitBetweenTries = 2000
+        onError          = "continueErrorOutput"
         parameters = {
           promptType = "define"
           text       = "=${local.carat_audit_email}\n\n{{ ($('Not audited yet').item.json.textPlain || $('Not audited yet').item.json.textHtml || '').slice(0, 60000) }}"
@@ -275,8 +283,12 @@ resource "n8n_workflow" "carat_audit" {
         [{ node = "Report: not relevant", type = "main", index = 0 }],
         [{ node = "Report: not relevant", type = "main", index = 0 }],
       ] }
-      "Claude Haiku"         = { ai_languageModel = [[{ node = "Relevant?", type = "ai_languageModel", index = 0 }]] }
-      "Check against carat"  = { main = [[{ node = "Report: checked", type = "main", index = 0 }]] }
+      "Claude Haiku" = { ai_languageModel = [[{ node = "Relevant?", type = "ai_languageModel", index = 0 }]] }
+      # Outputs: success, error (no row: taken again by the next run).
+      "Check against carat" = { main = [
+        [{ node = "Report: checked", type = "main", index = 0 }],
+        [{ node = "Loop over messages", type = "main", index = 0 }],
+      ] }
       "Claude Sonnet"        = { ai_languageModel = [[{ node = "Check against carat", type = "ai_languageModel", index = 0 }]] }
       "Carat (read only)"    = { ai_tool = [[{ node = "Check against carat", type = "ai_tool", index = 0 }]] }
       "Report: checked"      = { main = [[{ node = "Loop over messages", type = "main", index = 0 }]] }

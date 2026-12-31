@@ -120,6 +120,11 @@ resource "n8n_workflow" "carat_mail" {
       type        = "@n8n/n8n-nodes-langchain.agent"
       typeVersion = 3.1
       position    = [320, 0]
+      # Now and then the API refuses a thinking block that n8n's agent sends back altered ("bound to
+      # a different conversation"): try again.
+      retryOnFail      = true
+      maxTries         = 3
+      waitBetweenTries = 2000
       parameters = {
         promptType = "define"
         text       = "=From: {{ $json.from }}\nTo: {{ $json.to }}\nDate: {{ $json.date }}\nSubject: {{ $json.subject }}\n\n{{ $json.textPlain || $json.textHtml }}"
