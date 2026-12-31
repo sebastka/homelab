@@ -257,7 +257,7 @@
 # applications/utils/attic
 - ghcr.io/zhaofengli/attic
 
-# applications/utils/caratv2
+# applications/utils/carat
 - ghcr.io/sebastka/caratv2
 
 # applications/utils/deluge

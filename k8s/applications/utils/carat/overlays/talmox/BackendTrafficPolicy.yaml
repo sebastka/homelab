@@ -6,7 +6,7 @@ apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: BackendTrafficPolicy
 metadata:
   name: no-timeout
-  namespace: caratv2
+  namespace: carat
 spec:
   mergeType: StrategicMerge  # Keeps the gateway's own settings
   targetRefs:
