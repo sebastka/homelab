@@ -8,5 +8,6 @@ configMapGenerator:
 
 resources:
   - ../../base
-  - SealedSecret.carat-secrets.yaml  # OIDC_CLIENT_SECRET, POSTGRES_PASSWORD
+  - SealedSecret.carat-secrets.yaml  # OIDC_CLIENT_SECRET, POSTGRES_PASSWORD, POSTGRES_APP_PASSWORD, ANTHROPIC_API_KEY
+  - BackendTrafficPolicy.yaml
   - HTTPRoute.yaml

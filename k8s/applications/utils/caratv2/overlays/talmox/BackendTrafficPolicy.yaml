@@ -1,0 +1,14 @@
+# No time limit on a response, where the gateway's 30s would cut the assistant's answers: streamed (server-sent
+# events), through up to AI_MAX_TOOL_ROUNDS model calls each, and MCP's Streamable HTTP. Stalled streams are still
+# closed by Envoy's stream idle timeout (5 min without a byte).
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: no-timeout
+  namespace: caratv2
+spec:
+  mergeType: StrategicMerge  # Keeps the gateway's own settings
+  targetRefs:
+    - {group: gateway.networking.k8s.io, kind: HTTPRoute, name: web}
+  timeout: {http: {requestTimeout: 0s, maxStreamDuration: 0s}}
