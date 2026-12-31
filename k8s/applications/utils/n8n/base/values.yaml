@@ -61,7 +61,7 @@ resources:
     limits: {cpu: null, memory: 768Mi}
   worker:
     requests: {cpu: null, memory: 256Mi}
-    limits: {cpu: null, memory: 512Mi}
+    limits: {cpu: null, memory: 1536Mi}
   webhookProcessor:
     requests: {cpu: null, memory: 256Mi}
     limits: {cpu: null, memory: 512Mi}
@@ -91,6 +91,9 @@ env:
     N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: true
     N8N_SAMESITE_COOKIE: strict
     N8N_DIAGNOSTICS_ENABLED: false
+  worker:
+    # Node's default heap follows the container limit: without this, about 250 MB, which a few hundred emails overflow
+    NODE_OPTIONS: --max-old-space-size=1024
 
 # Enterprise license required for multi-main setup
 license:
