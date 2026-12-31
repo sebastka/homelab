@@ -12,6 +12,7 @@ spec:
     - {toEndpoints: [{matchLabels: {k8s:io.kubernetes.pod.namespace: valkey, app.kubernetes.io/name: valkey, app.kubernetes.io/component: server}}], toPorts: [ports: [{port: '6379', protocol: TCP}]]}
     - {toEndpoints: [matchLabels: {k8s:io.kubernetes.pod.namespace: postgres, app.kubernetes.io/name: postgres, app.kubernetes.io/component: server}], toPorts: [ports: [{port: '5432', protocol: TCP}]]}
     - {toFQDNs: [matchPattern: '*.n8n.io'], toPorts: [ports: [{port: '443', protocol: TCP}]]}
+    - {toFQDNs: [matchName: api.anthropic.com], toPorts: [ports: [{port: '443', protocol: TCP}]]}  # Testing the Anthropic credential; executions run on the workers
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
