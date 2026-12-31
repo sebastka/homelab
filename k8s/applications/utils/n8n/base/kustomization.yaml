@@ -12,6 +12,7 @@ resources:
   - SealedSecret.n8n-valkey.yaml
   - SecurityPolicy.yaml
   - CiliumNetworkPolicy.yaml
+  - BackendTrafficPolicy.yaml
 
 # The chart's images, pinned here for Renovate (values.yaml sets only the repositories).
 # The task runner's version must match n8n's: Renovate updates them together (renovate.json).

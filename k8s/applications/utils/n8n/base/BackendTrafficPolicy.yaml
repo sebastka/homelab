@@ -1,0 +1,19 @@
+# Replaces the default gateway's default-backend-traffic-policy for this route (no mergeType), as attic's does:
+# - a higher rate limit: the editor loads dozens of scripts and stylesheets per page, plus its API calls, and every
+#   client at home or on the tailnet reaches the gateway as helios (192.168.0.1), so they share one client's limit.
+#   300 a minute answered 429 while opening a workflow (2026-12-31). Still per client address, the route being public.
+# - the gateway's response time limit, unchanged (a replacing policy drops the default's)
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: rate-limit
+  namespace: n8n
+spec:
+  targetRefs:
+    - {group: gateway.networking.k8s.io, kind: HTTPRoute, name: n8n}
+  rateLimit:
+    global:
+      rules:
+        - {clientSelectors: [{sourceCIDR: {type: Distinct, value: 0.0.0.0/0}}], limit: {requests: 3000, unit: Minute}}
+  timeout: {http: {requestTimeout: 30s}}
