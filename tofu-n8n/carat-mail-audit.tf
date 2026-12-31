@@ -4,11 +4,18 @@
 # the data table "Travel mail audit", the report, as the run goes: a run cut short is started
 # again and skips what the table already has.
 #
-# Run by hand, one trigger at a time (Execute workflow → choose the trigger). Never publish it:
-# its triggers read every message of their folder each time they connect.
+# Run by hand, one trigger (one folder and period) at a time: Execute workflow → choose the trigger.
+# Never publish it: its triggers read their whole slice each time they connect.
 
 locals {
-  carat_audit_folders = ["INBOX/Travels/Flights/ST", "Sent"]
+  # A trigger takes its whole slice at once, and the run keeps it in memory: one slice per period,
+  # a few hundred messages at most. Messages of 5 MB or more (photos and the like) are skipped.
+  carat_audit_slices = concat(
+    [{ folder = "INBOX/Travels/Flights/ST", label = "before 2024", since = null, before = "2024-01-01" }],
+    [for y in [2024, 2025, 2026] : { folder = "INBOX/Travels/Flights/ST", label = tostring(y), since = "${y}-01-01", before = "${y + 1}-01-01" }],
+    [{ folder = "Sent", label = "before 2020", since = null, before = "2020-01-01" }],
+    [for y in range(2020, 2027) : { folder = "Sent", label = tostring(y), since = "${y}-01-01", before = "${y + 1}-01-01" }],
+  )
 
   # Generic here: the specifics are in secrets.sops.yaml (carat_audit_hints), as the classifier has
   # no tools to learn from.
@@ -73,18 +80,24 @@ resource "n8n_workflow" "carat_audit" {
 
   nodes = jsonencode(concat(
     [
-      for i, folder in local.carat_audit_folders : {
-        name        = "All mail: ${folder}"
+      for i, slice in local.carat_audit_slices : {
+        name        = "${slice.folder}, ${slice.label}"
         type        = "n8n-nodes-base.emailReadImap"
         typeVersion = 2.2
         position    = [0, i * 200]
         parameters = {
-          mailbox             = folder
+          mailbox             = slice.folder
           postProcessAction   = "nothing"
           format              = "simple"
           downloadAttachments = true
           # Not tracking the last message: the first fetch takes every message of the folder.
-          options = { customEmailConfig = "[\"ALL\"]", trackLastMessageId = false }
+          options = {
+            customEmailConfig = jsonencode(concat(
+              slice.since == null ? [] : [["SINCE", slice.since]],
+              [["BEFORE", slice.before], ["SMALLER", 5000000]],
+            ))
+            trackLastMessageId = false
+          }
         }
         credentials = { imap = { id = n8n_credential.imap.id, name = n8n_credential.imap.name } }
       }
@@ -247,7 +260,7 @@ resource "n8n_workflow" "carat_audit" {
   ))
 
   connections = jsonencode(merge(
-    { for f in local.carat_audit_folders : "All mail: ${f}" => { main = [[{ node = "Loop over messages", type = "main", index = 0 }]] } },
+    { for slice in local.carat_audit_slices : "${slice.folder}, ${slice.label}" => { main = [[{ node = "Loop over messages", type = "main", index = 0 }]] } },
     {
       # Output 0 is "done", output 1 the next batch.
       "Loop over messages" = { main = [[], [{ node = "Not audited yet", type = "main", index = 0 }]] }
