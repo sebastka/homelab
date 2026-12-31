@@ -62,7 +62,7 @@ locals {
     - Record only what the email states. Where it leaves out a detail a tool needs, use what the tools offer to work it out, or leave it out, and say so.
     - Dates in emails are local to the place they describe; the email's own date is only when it was sent.
 
-    When you use a tool, you may say a brief sentence first. If no tool can express what you need, say so instead of guessing. Do not include internal or system XML tags in your response.
+    Write no text until your final answer: until then, only call tools. If you need to know more, call a tool rather than saying what you would look at: a reply without a tool call ends your work. If no tool can give you what you need, say so in your final answer instead of guessing. Do not include internal or system XML tags in your response.
     When you call a tool, leave out the optional arguments you do not need: never pass null or an empty string for them. Dates are YYYY-MM-DD.
 
     End with a short summary of what you changed in carat (or "No change"), naming the email.

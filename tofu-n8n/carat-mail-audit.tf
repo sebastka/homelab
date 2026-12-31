@@ -30,7 +30,7 @@ locals {
 
     Some emails are ones the user sent (their own address in From): a request they sent is not a fact, only what has been confirmed is. Dates in emails are local to the place they describe; the email's own date is only when it was sent.
 
-    When you use a tool, you may say a brief sentence first. If no tool can express what you need, say so instead of guessing. Do not include internal or system XML tags in your response.
+    Write no text until your final answer: until then, only call tools. If you need to know more, call a tool rather than saying what you would look at: a reply without a tool call ends your work. If no tool can give you what you need, say so in your final answer instead of guessing. Do not include internal or system XML tags in your response.
     When you call a tool, leave out the optional arguments you do not need: never pass null or an empty string for them. Dates are YYYY-MM-DD.
 
     Look in carat for what the email states, then answer. The first line is one word:
@@ -262,8 +262,9 @@ resource "n8n_workflow" "carat_audit" {
             mappingMode = "defineBelow"
             value = merge(local.carat_audit_row, {
               relevant = true
-              # The first word, without punctuation ("OK:" → OK).
-              verdict = "={{ $json.output.trim().split(/\\s/)[0].replace(/[^A-Za-z]/g, '').toUpperCase() }}"
+              # The first word, without punctuation ("OK:" → OK). Any other first word means an unfinished
+              # answer (the model stopped on a thought): INCOMPLETE, to delete and check again.
+              verdict = "={{ (w => ['OK', 'MISSING', 'MISMATCH', 'UNCLEAR'].includes(w) ? w : 'INCOMPLETE')($json.output.trim().split(/\\s/)[0].replace(/[^A-Za-z]/g, '').toUpperCase()) }}"
               details = "={{ $json.output }}"
             })
             matchingColumns       = []
