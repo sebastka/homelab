@@ -58,7 +58,7 @@ Edits made to either in the editor are overwritten by the next apply.
 
 ## Travel mail audit
 
-`carat-mail-audit.tf`: a one-off check of the mail already in `INBOX/Travels/Flights/ST` and `Sent` against carat, read only. Each message is sorted by Claude Haiku 5.5 (relevant to carat or not), from hints kept in `secrets.sops.yaml` (`carat_audit_hints`) rather than here; the relevant ones are checked by Claude Sonnet 5.6 with a read-only carat key (`Carat MCP (read only)`), which answers `OK`, `MISSING`, `MISMATCH` or `UNCLEAR` and what it would change. Every message gets a row in the data table `Travel mail audit` (Overview → Data tables), the report.
+`carat-mail-audit.tf`: a one-off check of the mail already in `INBOX/Travels/Flights/ST` and `Sent` against carat, read only. Each message is sorted by Claude Haiku 5.5 (relevant to carat or not), from hints kept in `secrets.sops.yaml` (`carat_audit_hints`) rather than here; the relevant ones are checked by Claude Sonnet 5 (thinking off, see `carat-mail-audit.tf`) with a read-only carat key (`Carat MCP (read only)`), which answers `OK`, `MISSING`, `MISMATCH` or `UNCLEAR` and what it would change. Every message gets a row in the data table `Travel mail audit` (Overview → Data tables), the report.
 
 - **Run it by hand**, one trigger at a time: Execute workflow, then choose the trigger. Never publish it: its triggers read the whole folder at each connection.
 - **Stop it any time**: a new run skips the messages the table already has. Stopping after a few dozen messages is the way to check the verdicts and the cost per message before the rest.

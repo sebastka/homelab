@@ -30,6 +30,7 @@ locals {
 
     Some emails are ones the user sent (their own address in From): a request they sent is not a fact, only what has been confirmed is. Dates in emails are local to the place they describe; the email's own date is only when it was sent.
 
+    When you use a tool, you may say a brief sentence first. If no tool can express what you need, say so instead of guessing. Do not include internal or system XML tags in your response.
     When you call a tool, leave out the optional arguments you do not need: never pass null or an empty string for them. Dates are YYYY-MM-DD.
 
     Look in carat for what the email states, then answer. The first line is one word:
@@ -205,8 +206,12 @@ resource "n8n_workflow" "carat_audit" {
         typeVersion = 1.6
         position    = [1160, 120]
         parameters = {
-          model   = { __rl = true, mode = "id", value = "claude-sonnet-5-6" }
-          options = { maxTokensToSample = 16000, thinkingMode = "adaptive", effort = "medium" }
+          # Sonnet 5 without thinking, not Sonnet 5.6: n8n's agent keeps one thinking block per turn
+          # when it sends the conversation back, and the 5.5 and 5.6 models' turns often hold
+          # several (their progress notes): the API refuses them ("bound to a different
+          # conversation"). Without thinking there is nothing to alter.
+          model   = { __rl = true, mode = "id", value = "claude-sonnet-5" }
+          options = { maxTokensToSample = 16000, thinkingMode = "disabled" }
         }
         credentials = { anthropicApi = { id = n8n_credential.anthropic.id, name = n8n_credential.anthropic.name } }
       },
@@ -237,8 +242,9 @@ resource "n8n_workflow" "carat_audit" {
             mappingMode = "defineBelow"
             value = merge(local.carat_audit_row, {
               relevant = true
-              verdict  = "={{ $json.output.trim().split(/\\s/)[0].toUpperCase() }}"
-              details  = "={{ $json.output }}"
+              # The first word, without punctuation ("OK:" → OK).
+              verdict = "={{ $json.output.trim().split(/\\s/)[0].replace(/[^A-Za-z]/g, '').toUpperCase() }}"
+              details = "={{ $json.output }}"
             })
             matchingColumns       = []
             schema                = local.carat_audit_schema
