@@ -35,12 +35,13 @@ locals {
 
     An email about a request or a bid (an upgrade bid, a refund asked for) agrees with carat when carat records its outcome as done. A posting can be dated days or weeks after what it rewards: the same source and amount, close in time, is a match.
 
-    Look in carat for what the email states, then answer. The first line is one word:
+    Look in carat for what the email states, then answer. The first line is the verdict:
     - OK: carat has it, and it agrees.
     - MISSING: carat does not have it.
     - MISMATCH: carat has it, but something differs.
-    - UNCLEAR: you cannot tell, for example the email lacks a detail you need.
-    Then, briefly: what the email states, what carat has, and for MISSING or MISMATCH what you would change in carat (the tool and its input).
+    - UNCLEAR: the email states something carat records, but you cannot tell whether carat agrees, for example the email lacks a detail you need.
+    - NOT RELEVANT: the email states nothing carat records: marketing, a general notice, a conversation without a fact to check.
+    The first line is one of these words alone. Then, briefly: what the email states, what carat has, and for MISSING or MISMATCH what you would change in carat (the tool and its input).
   EOT
 
   carat_audit_email = "From: {{ $json.from }}\nTo: {{ $json.to }}\nDate: {{ $json.date }}\nSubject: {{ $json.subject }}"
@@ -270,7 +271,7 @@ resource "n8n_workflow" "carat_audit" {
               # Without thinking, the model often reasons first and gives its verdict on a later line: the
               # first line that is only a verdict word (punctuation and markdown aside), else the first
               # line starting with one ("UNCLEAR: …"). Neither: INCOMPLETE, to delete and check again.
-              verdict = "={{ (($json.output.match(/^[\\W_]*(OK|MISSING|MISMATCH|UNCLEAR)[\\W_]*$/m) || $json.output.match(/^[\\W_]*(OK|MISSING|MISMATCH|UNCLEAR)\\b/m) || [])[1]) || 'INCOMPLETE' }}"
+              verdict = "={{ (($json.output.match(/^[\\W_]*(OK|MISSING|MISMATCH|UNCLEAR|NOT RELEVANT)[\\W_]*$/m) || $json.output.match(/^[\\W_]*(OK|MISSING|MISMATCH|UNCLEAR|NOT RELEVANT)\\b/m) || [])[1]) || 'INCOMPLETE' }}"
               details = "={{ $json.output }}"
             })
             matchingColumns       = []
