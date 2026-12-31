@@ -194,7 +194,9 @@ resource "n8n_workflow" "carat_audit" {
           promptType = "define"
           text       = "=${local.carat_audit_email}\n\n{{ ($('Not audited yet').item.json.textPlain || $('Not audited yet').item.json.textHtml || '').slice(0, 60000) }}"
           # The message's PDF attachments go to Claude as documents.
-          options = { systemMessage = local.carat_audit_system_message, passthroughBinaryPdfs = true }
+          # maxIterations: 25 rather than 10. n8n sometimes hands carat a malformed optional date, which
+          # carat refuses; Claude then calls again without it, and each refusal costs a step.
+          options = { systemMessage = local.carat_audit_system_message, passthroughBinaryPdfs = true, maxIterations = 25 }
         }
       },
       {

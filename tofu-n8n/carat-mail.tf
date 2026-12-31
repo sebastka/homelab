@@ -134,6 +134,9 @@ resource "n8n_workflow" "carat_mail" {
           systemMessage = local.carat_mail_system_message
           # The message's PDF attachments go to Claude as documents; other attachments do not.
           passthroughBinaryPdfs = true
+          # 25 rather than 10: n8n sometimes hands carat a malformed optional date, which carat
+          # refuses; Claude then calls again without it, and each refusal costs a step.
+          maxIterations = 25
         }
       }
     },
