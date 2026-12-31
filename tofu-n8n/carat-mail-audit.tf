@@ -20,7 +20,7 @@ locals {
   # Generic here: the specifics are in secrets.sops.yaml (carat_audit_hints), as the classifier has
   # no tools to learn from.
   carat_audit_classifier = <<-EOT
-    An email the user received or sent (its attachments are not shown: a short email announcing an attached document is judged by what it announces). Relevant: it states something the user's travel tracker would record, as described below. Not relevant: newsletters, offers, surveys, and anything without such a fact.
+    An email the user received or sent (its attachments are not shown: a short email announcing an attached document is judged by what it announces). Relevant: it states something the user's travel tracker would record, as described below. Not relevant: newsletters, offers, surveys, and anything without such a fact. Marketing is never relevant, even when it mentions points, prices or destinations: only an email about the user's own booking, trip, account or purchase can be.
 
     ${var.carat_audit_hints}
   EOT
@@ -32,6 +32,8 @@ locals {
 
     Write no text until your final answer: until then, only call tools. If you need to know more, call a tool rather than saying what you would look at: a reply without a tool call ends your work. If no tool can give you what you need, say so in your final answer instead of guessing. Do not include internal or system XML tags in your response.
     When you call a tool, leave out the optional arguments you do not need: never pass null or an empty string for them. Dates are YYYY-MM-DD.
+
+    An email about a request or a bid (an upgrade bid, a refund asked for) agrees with carat when carat records its outcome as done. A posting can be dated days or weeks after what it rewards: the same source and amount, close in time, is a match.
 
     Look in carat for what the email states, then answer. The first line is one word:
     - OK: carat has it, and it agrees.
@@ -175,7 +177,7 @@ resource "n8n_workflow" "carat_audit" {
         position    = [960, 220]
         parameters = {
           model   = { __rl = true, mode = "id", value = "claude-haiku-5-5" }
-          options = { maxTokensToSample = 2000, thinkingMode = "adaptive", effort = "low" }
+          options = { maxTokensToSample = 2000, thinkingMode = "adaptive", effort = "medium" }
         }
         credentials = { anthropicApi = { id = n8n_credential.anthropic.id, name = n8n_credential.anthropic.name } }
       },
@@ -185,10 +187,13 @@ resource "n8n_workflow" "carat_audit" {
         typeVersion = 3.4
         position    = [1100, -100]
         # The email's fields renamed: none may be called from or to, which n8n hands to carat's tools as
-        # their date arguments of the same names. The attachments go on (includeBinary).
+        # their date arguments of the same names. The other fields stay ("all except" the email's own),
+        # as version 3.4 keeps the attachments only then.
         parameters = {
           mode               = "manual"
-          includeOtherFields = false
+          includeOtherFields = true
+          include            = "except"
+          excludeFields      = "from, to, cc, subject, date, textHtml, textPlain, metadata, attributes"
           assignments = { assignments = [
             { id = "sender", name = "sender", type = "string", value = "={{ $json.from }}" },
             { id = "recipient", name = "recipient", type = "string", value = "={{ $json.to }}" },
@@ -196,7 +201,7 @@ resource "n8n_workflow" "carat_audit" {
             { id = "subject", name = "subject", type = "string", value = "={{ $json.subject }}" },
             { id = "body", name = "body", type = "string", value = "={{ ($json.textPlain || $json.textHtml || '').slice(0, 60000) }}" },
           ] }
-          options = { includeBinary = true, stripBinary = false }
+          options = {}
         }
       },
       {

@@ -124,10 +124,13 @@ resource "n8n_workflow" "carat_mail" {
       typeVersion = 3.4
       position    = [160, 0]
       # The email's fields renamed: none may be called from or to, which n8n hands to carat's tools as
-      # their date arguments of the same names. The attachments go on (includeBinary).
+      # their date arguments of the same names. The other fields stay ("all except" the email's own),
+      # as version 3.4 keeps the attachments only then.
       parameters = {
         mode               = "manual"
-        includeOtherFields = false
+        includeOtherFields = true
+        include            = "except"
+        excludeFields      = "from, to, cc, subject, date, textHtml, textPlain, metadata, attributes"
         assignments = { assignments = [
           { id = "sender", name = "sender", type = "string", value = "={{ $json.from }}" },
           { id = "recipient", name = "recipient", type = "string", value = "={{ $json.to }}" },
@@ -135,7 +138,7 @@ resource "n8n_workflow" "carat_mail" {
           { id = "subject", name = "subject", type = "string", value = "={{ $json.subject }}" },
           { id = "body", name = "body", type = "string", value = "={{ ($json.textPlain || $json.textHtml || '').slice(0, 60000) }}" },
         ] }
-        options = { includeBinary = true, stripBinary = false }
+        options = {}
       }
     },
     {
