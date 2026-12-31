@@ -17,7 +17,7 @@ providerIpPrefixes: [192.168.0.0/24]
 # The bare node names don't resolve in the cluster: IP addresses are checked against providerIpPrefixes only
 bypassDnsResolution: true
 
-image: {repository: ghcr.io/postfinance/kubelet-csr-approver, tag: 'v1.2.16@sha256:3a09df2f9e1e628863fccbe5479e63b11bbc1f411c82134ee975778e1a25b5e6'}
+image: {repository: ghcr.io/postfinance/kubelet-csr-approver, tag: 'v1.3.0@sha256:5d517108fa781da3e2735da0e651582510bc65dbf3bbe2d02c78e848caf5b270'}
 
 # One replica: a few minutes without it only delay a renewal
 replicas: 1
