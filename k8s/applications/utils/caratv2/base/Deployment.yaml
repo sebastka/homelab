@@ -33,10 +33,10 @@ spec:
       containers:
         - name: caratv2
           # Dockerfile: https://github.com/sebastka/caratv2/blob/master/Dockerfile
-          image: ghcr.io/sebastka/caratv2:20261230-165804@sha256:e88415e1f1a0260ccf31d177ca078ada22efef4a7053961adda3e643e7258ae5
+          image: ghcr.io/sebastka/caratv2:20261231-110025@sha256:70faf0b3e4ba538e35bbd991fc1129989278d8fbb181b3511fb842cc6a55a2e9
           envFrom:
             - configMapRef: {name: carat-env}  # OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_ACCOUNT_URL
-            - secretRef: {name: carat-secrets}  # OIDC_CLIENT_SECRET, POSTGRES_PASSWORD (carat), POSTGRES_APP_PASSWORD (carat_app)
+            - secretRef: {name: carat-secrets}  # OIDC_CLIENT_SECRET, POSTGRES_PASSWORD (carat), POSTGRES_APP_PASSWORD (carat_app), ANTHROPIC_API_KEY (the AI assistant, on when set)
           env:
             # The app runs as carat_app, which doesn't own the tables: its row-level security binds it unforced.
             # carat owns them and runs the migrations, and the nightly backup dumps as carat, seeing every row
