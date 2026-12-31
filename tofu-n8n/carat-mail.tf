@@ -142,6 +142,25 @@ resource "n8n_workflow" "carat_mail" {
       }
     },
     {
+      name        = "PDFs by their name"
+      type        = "n8n-nodes-base.code"
+      typeVersion = 2
+      position    = [240, 0]
+      # Some senders type their PDFs application/octet-stream, and the agent passes on only
+      # application/pdf: a file named *.pdf is typed as a PDF.
+      parameters = {
+        mode   = "runOnceForAllItems"
+        jsCode = <<-EOT
+          for (const item of $input.all()) {
+            for (const file of Object.values(item.binary ?? {})) {
+              if (file.mimeType !== 'application/pdf' && /\.pdf$/i.test(file.fileName ?? '')) file.mimeType = 'application/pdf';
+            }
+          }
+          return $input.all();
+        EOT
+      }
+    },
+    {
       name        = "AI Agent"
       type        = "@n8n/n8n-nodes-langchain.agent"
       typeVersion = 3.1
@@ -200,7 +219,8 @@ resource "n8n_workflow" "carat_mail" {
 
   connections = jsonencode({
     "When called by Travel mail in" = { main = [[{ node = "Email for the agent", type = "main", index = 0 }]] }
-    "Email for the agent"           = { main = [[{ node = "AI Agent", type = "main", index = 0 }]] }
+    "Email for the agent"           = { main = [[{ node = "PDFs by their name", type = "main", index = 0 }]] }
+    "PDFs by their name"            = { main = [[{ node = "AI Agent", type = "main", index = 0 }]] }
     "Anthropic Chat Model"          = { ai_languageModel = [[{ node = "AI Agent", type = "ai_languageModel", index = 0 }]] }
     "Carat"                         = { ai_tool = [[{ node = "AI Agent", type = "ai_tool", index = 0 }]] }
   })

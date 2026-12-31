@@ -206,6 +206,25 @@ resource "n8n_workflow" "carat_audit" {
         }
       },
       {
+        name        = "PDFs by their name"
+        type        = "n8n-nodes-base.code"
+        typeVersion = 2
+        position    = [1170, -100]
+        # Some senders type their PDFs application/octet-stream, and the agent passes on only
+        # application/pdf: a file named *.pdf is typed as a PDF.
+        parameters = {
+          mode   = "runOnceForAllItems"
+          jsCode = <<-EOT
+            for (const item of $input.all()) {
+              for (const file of Object.values(item.binary ?? {})) {
+                if (file.mimeType !== 'application/pdf' && /\.pdf$/i.test(file.fileName ?? '')) file.mimeType = 'application/pdf';
+              }
+            }
+            return $input.all();
+          EOT
+        }
+      },
+      {
         name        = "Check against carat"
         type        = "@n8n/n8n-nodes-langchain.agent"
         typeVersion = 3.1
@@ -322,7 +341,8 @@ resource "n8n_workflow" "carat_audit" {
         [{ node = "Report: not relevant", type = "main", index = 0 }],
       ] }
       "Claude Haiku"        = { ai_languageModel = [[{ node = "Relevant?", type = "ai_languageModel", index = 0 }]] }
-      "Email for the agent" = { main = [[{ node = "Check against carat", type = "main", index = 0 }]] }
+      "Email for the agent" = { main = [[{ node = "PDFs by their name", type = "main", index = 0 }]] }
+      "PDFs by their name"  = { main = [[{ node = "Check against carat", type = "main", index = 0 }]] }
       # Outputs: success, error (no row: taken again by the next run).
       "Check against carat" = { main = [
         [{ node = "Report: checked", type = "main", index = 0 }],
