@@ -180,6 +180,26 @@ resource "n8n_workflow" "carat_audit" {
         credentials = { anthropicApi = { id = n8n_credential.anthropic.id, name = n8n_credential.anthropic.name } }
       },
       {
+        name        = "Email for the agent"
+        type        = "n8n-nodes-base.set"
+        typeVersion = 3.4
+        position    = [1100, -100]
+        # The email's fields renamed: none may be called from or to, which n8n hands to carat's tools as
+        # their date arguments of the same names. The attachments go on (includeBinary).
+        parameters = {
+          mode               = "manual"
+          includeOtherFields = false
+          assignments = { assignments = [
+            { id = "sender", name = "sender", type = "string", value = "={{ $json.from }}" },
+            { id = "recipient", name = "recipient", type = "string", value = "={{ $json.to }}" },
+            { id = "date", name = "date", type = "string", value = "={{ $json.date }}" },
+            { id = "subject", name = "subject", type = "string", value = "={{ $json.subject }}" },
+            { id = "body", name = "body", type = "string", value = "={{ ($json.textPlain || $json.textHtml || '').slice(0, 60000) }}" },
+          ] }
+          options = { includeBinary = true, stripBinary = false }
+        }
+      },
+      {
         name        = "Check against carat"
         type        = "@n8n/n8n-nodes-langchain.agent"
         typeVersion = 3.1
@@ -193,7 +213,7 @@ resource "n8n_workflow" "carat_audit" {
         onError          = "continueErrorOutput"
         parameters = {
           promptType = "define"
-          text       = "=${local.carat_audit_email}\n\n{{ ($('Not audited yet').item.json.textPlain || $('Not audited yet').item.json.textHtml || '').slice(0, 60000) }}"
+          text       = "=From: {{ $json.sender }}\nTo: {{ $json.recipient }}\nDate: {{ $json.date }}\nSubject: {{ $json.subject }}\n\n{{ $json.body }}"
           # The message's PDF attachments go to Claude as documents.
           # maxIterations: 25 rather than 10. n8n sometimes hands carat a malformed optional date, which
           # carat refuses; Claude then calls again without it, and each refusal costs a step.
@@ -289,11 +309,12 @@ resource "n8n_workflow" "carat_audit" {
       ] }
       # Outputs: relevant, not relevant, other (the fallback).
       "Relevant?" = { main = [
-        [{ node = "Check against carat", type = "main", index = 0 }],
+        [{ node = "Email for the agent", type = "main", index = 0 }],
         [{ node = "Report: not relevant", type = "main", index = 0 }],
         [{ node = "Report: not relevant", type = "main", index = 0 }],
       ] }
-      "Claude Haiku" = { ai_languageModel = [[{ node = "Relevant?", type = "ai_languageModel", index = 0 }]] }
+      "Claude Haiku"        = { ai_languageModel = [[{ node = "Relevant?", type = "ai_languageModel", index = 0 }]] }
+      "Email for the agent" = { main = [[{ node = "Check against carat", type = "main", index = 0 }]] }
       # Outputs: success, error (no row: taken again by the next run).
       "Check against carat" = { main = [
         [{ node = "Report: checked", type = "main", index = 0 }],

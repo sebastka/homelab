@@ -119,6 +119,26 @@ resource "n8n_workflow" "carat_mail" {
       parameters = { inputSource = "passthrough" }
     },
     {
+      name        = "Email for the agent"
+      type        = "n8n-nodes-base.set"
+      typeVersion = 3.4
+      position    = [160, 0]
+      # The email's fields renamed: none may be called from or to, which n8n hands to carat's tools as
+      # their date arguments of the same names. The attachments go on (includeBinary).
+      parameters = {
+        mode               = "manual"
+        includeOtherFields = false
+        assignments = { assignments = [
+          { id = "sender", name = "sender", type = "string", value = "={{ $json.from }}" },
+          { id = "recipient", name = "recipient", type = "string", value = "={{ $json.to }}" },
+          { id = "date", name = "date", type = "string", value = "={{ $json.date }}" },
+          { id = "subject", name = "subject", type = "string", value = "={{ $json.subject }}" },
+          { id = "body", name = "body", type = "string", value = "={{ ($json.textPlain || $json.textHtml || '').slice(0, 60000) }}" },
+        ] }
+        options = { includeBinary = true, stripBinary = false }
+      }
+    },
+    {
       name        = "AI Agent"
       type        = "@n8n/n8n-nodes-langchain.agent"
       typeVersion = 3.1
@@ -130,7 +150,7 @@ resource "n8n_workflow" "carat_mail" {
       waitBetweenTries = 2000
       parameters = {
         promptType = "define"
-        text       = "=From: {{ $json.from }}\nTo: {{ $json.to }}\nDate: {{ $json.date }}\nSubject: {{ $json.subject }}\n\n{{ $json.textPlain || $json.textHtml }}"
+        text       = "=From: {{ $json.sender }}\nTo: {{ $json.recipient }}\nDate: {{ $json.date }}\nSubject: {{ $json.subject }}\n\n{{ $json.body }}"
         options = {
           systemMessage = local.carat_mail_system_message
           # The message's PDF attachments go to Claude as documents; other attachments do not.
@@ -176,7 +196,8 @@ resource "n8n_workflow" "carat_mail" {
   ])
 
   connections = jsonencode({
-    "When called by Travel mail in" = { main = [[{ node = "AI Agent", type = "main", index = 0 }]] }
+    "When called by Travel mail in" = { main = [[{ node = "Email for the agent", type = "main", index = 0 }]] }
+    "Email for the agent"           = { main = [[{ node = "AI Agent", type = "main", index = 0 }]] }
     "Anthropic Chat Model"          = { ai_languageModel = [[{ node = "AI Agent", type = "ai_languageModel", index = 0 }]] }
     "Carat"                         = { ai_tool = [[{ node = "AI Agent", type = "ai_tool", index = 0 }]] }
   })
