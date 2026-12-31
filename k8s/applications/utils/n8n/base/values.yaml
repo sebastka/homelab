@@ -58,7 +58,7 @@ persistence: {enabled: false}
 resources:
   main:
     requests: {cpu: null, memory: 256Mi}
-    limits: {cpu: null, memory: 768Mi}
+    limits: {cpu: null, memory: 1536Mi}  # Manual runs' data goes through main (the editor sends it back to continue a run); heap below
   worker:
     requests: {cpu: null, memory: 256Mi}
     limits: {cpu: null, memory: 1536Mi}
@@ -91,6 +91,9 @@ env:
     N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: true
     N8N_SAMESITE_COOKIE: strict
     N8N_DIAGNOSTICS_ENABLED: false
+  main:
+    # As for the worker: about 380 MB by default, which a long manual run's data overflows
+    NODE_OPTIONS: --max-old-space-size=1024
   worker:
     # Node's default heap follows the container limit: without this, about 250 MB, which a few hundred emails overflow
     NODE_OPTIONS: --max-old-space-size=1024
