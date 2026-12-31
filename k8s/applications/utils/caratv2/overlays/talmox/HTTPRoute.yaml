@@ -7,7 +7,7 @@ metadata:
 spec:
   parentRefs:
     - {namespace: gateway, name: default, sectionName: https-wc-karlsen-app}
-  hostnames: [carat2.karlsen.app]
+  hostnames: [carat.karlsen.app]
   rules:
     - matches: [path: {type: PathPrefix, value: /}]
       backendRefs: [{name: web, kind: Service, port: 80}]

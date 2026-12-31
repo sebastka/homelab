@@ -194,11 +194,6 @@
       "allowedVersions": "<1.100.0"
     },
     {
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["ghcr.io/sebastka/carat"],
-      "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d{1,2})\\.(?<patch>\\d{1,2})-(?<build>[a-f0-9]+)$"
-    },
-    {
       "description": "caratv2's images are tagged sha-<commit>, which has no order, and with the commit's UTC date and time (YYYYMMDD-HHmmss): the year as major, so a new build is a minor or patch update and automerges",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/sebastka/caratv2"],
@@ -270,7 +265,7 @@
       "password": "{{ secrets.DOCKERHUB_TOKEN }}"
     },
     {
-      "description": "ghcr.io/sebastka/carat is a private package, so anonymous lookups return no-result",
+      "description": "ghcr.io/sebastka/caratv2 is a private package, so anonymous lookups return no-result",
       "matchHost": "ghcr.io",
       "username": "sebastka",
       "password": "{{ secrets.GHCR_TOKEN }}"
