@@ -17,3 +17,47 @@ resource "n8n_credential" "anthropic" {
   # Bump to send the key again, after rotating it in secrets.sops.yaml.
   data_wo_version = 1
 }
+
+variable "imap_user" {
+  description = "Login of the mailbox the travel-mail workflow reads"
+  type        = string
+  sensitive   = true
+  ephemeral   = true
+}
+
+variable "imap_password" {
+  description = "Password of the mailbox the travel-mail workflow reads"
+  type        = string
+  sensitive   = true
+  ephemeral   = true
+}
+
+resource "n8n_credential" "imap" {
+  name = "Domeneshop IMAP"
+  type = "imap"
+  data_wo = jsonencode({
+    user                   = var.imap_user
+    password               = var.imap_password
+    host                   = "imap.domeneshop.no"
+    port                   = 993
+    secure                 = true
+    allowUnauthorizedCerts = false
+  })
+  data_wo_version = 1
+}
+
+variable "carat_api_key" {
+  description = "Carat API key (Settings → API keys: MCP, read and write)"
+  type        = string
+  sensitive   = true
+  ephemeral   = true
+}
+
+resource "n8n_credential" "carat" {
+  name = "Carat MCP"
+  type = "httpBearerAuth"
+  data_wo = jsonencode({
+    token = var.carat_api_key
+  })
+  data_wo_version = 1
+}

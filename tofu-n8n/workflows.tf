@@ -10,7 +10,7 @@ locals {
   # A node names its credentials by name and id. The files keep the name, and the id is taken from
   # the credential of that name managed here, so that an export works as it is and a credential
   # created again does not need every file edited. A credential not managed here keeps its id.
-  credential_ids = { for c in [n8n_credential.anthropic] : c.name => c.id }
+  credential_ids = { for c in [n8n_credential.anthropic, n8n_credential.imap, n8n_credential.carat] : c.name => c.id }
 }
 
 resource "n8n_workflow" "this" {

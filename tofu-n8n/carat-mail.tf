@@ -1,0 +1,169 @@
+# Carat from travel mail: every new message in a folder under INBOX/Travels, and every message the
+# user sends (Sent), goes to Claude, which brings carat up to date through carat's MCP server, with
+# all its tools (read and write).
+#
+# Two workflows, written here rather than exported from the editor:
+# - "Travel mail in": the IMAP triggers, one per folder, as a trigger watches one folder. The
+#   folders under INBOX/Travels are read from the server at each plan (scripts/imap-folders.sh), so
+#   a new subfolder gets its trigger at the next apply. Each message is handed to:
+# - "Carat from travel mail": Claude and carat's tools, behind an "Execute Workflow" trigger. n8n
+#   runs a called workflow's published version only, so it is always published; it listens to
+#   nothing itself.
+
+data "external" "travel_folders" {
+  program = ["${path.module}/scripts/imap-folders.sh"]
+  query = {
+    host = "imap.domeneshop.no"
+    root = "INBOX/Travels"
+  }
+}
+
+locals {
+  # INBOX/Travels and every folder below it, as the server names them, then Sent: what the user
+  # sends. Most sent mail is not about travel,
+  # but all of it goes to Claude, which answers "No change" for those. Each folder is one IMAP
+  # connection, kept open while "Travel mail in" is published.
+  carat_mail_folders = concat(jsondecode(data.external.travel_folders.result.folders), ["Sent"])
+
+  carat_mail_triggers = [
+    for i, folder in local.carat_mail_folders : {
+      name        = "New mail: ${folder}"
+      type        = "n8n-nodes-base.emailReadImap"
+      typeVersion = 2.2
+      position    = [0, i * 200]
+      parameters = {
+        mailbox = folder
+        # Leave the message as it is: read or not, it is taken once, by its UID.
+        postProcessAction = "nothing"
+        format            = "simple"
+        options = {
+          # Every message, read or not; trackLastMessageId keeps it to those after the last one seen.
+          customEmailConfig  = "[\"ALL\"]"
+          trackLastMessageId = true
+        }
+      }
+      credentials = { imap = { id = n8n_credential.imap.id, name = n8n_credential.imap.name } }
+    }
+  ]
+
+  # Generic on purpose: what carat records, and how, Claude learns from the descriptions of carat's
+  # tools, which its MCP server sends.
+  carat_mail_system_message = <<-EOT
+    You keep carat, the user's travel tracker, up to date from their emails. Carat's tools, and their descriptions, tell you what it records and how.
+
+    Most emails come from the user's travel folders. Some are emails the user sent (their own address in From). Most sent emails are not about travel; and a request the user sent is not yet a fact: record only what has been confirmed, not what they asked for.
+
+    For each email:
+    - Decide first whether it holds anything carat records. If not, answer "No change" and why, in one line.
+    - Read carat before any change, and look for what the email describes. If it is already there and right, change nothing; if it is there but differs, update it. Never record the same thing twice.
+    - Something cancelled is removed; something changed is updated, not added again.
+    - Record only what the email states. Where it leaves out a detail a tool needs, use what the tools offer to work it out, or leave it out, and say so.
+    - Dates in emails are local to the place they describe; the email's own date is only when it was sent.
+
+    End with a short summary of what you changed in carat (or "No change"), naming the email.
+  EOT
+}
+
+resource "n8n_workflow" "carat_mail_in" {
+  name = "Travel mail in"
+
+  nodes = jsonencode(concat(local.carat_mail_triggers, [
+    {
+      name        = "Carat from travel mail"
+      type        = "n8n-nodes-base.executeWorkflow"
+      typeVersion = 1.2
+      position    = [320, 0]
+      parameters = {
+        source     = "database"
+        workflowId = { __rl = true, mode = "id", value = n8n_workflow.carat_mail.id }
+        # One run of the agent per message.
+        mode = "each"
+        workflowInputs = {
+          mappingMode           = "defineBelow"
+          value                 = {}
+          matchingColumns       = []
+          schema                = []
+          attemptToConvertTypes = false
+          convertFieldsToString = true
+        }
+        options = { waitForSubWorkflow = true }
+      }
+    },
+  ]))
+
+  connections = jsonencode({
+    for t in local.carat_mail_triggers : t.name => { main = [[{ node = "Carat from travel mail", type = "main", index = 0 }]] }
+  })
+
+  settings = jsonencode({ executionOrder = "v1" })
+
+  # Off until a manual run has been checked; then true, and the triggers start watching.
+  published = false
+}
+
+resource "n8n_workflow" "carat_mail" {
+  name = "Carat from travel mail"
+
+  nodes = jsonencode([
+    {
+      name        = "When called by Travel mail in"
+      type        = "n8n-nodes-base.executeWorkflowTrigger"
+      typeVersion = 1.1
+      position    = [0, 0]
+      # The message as the IMAP trigger gave it.
+      parameters = { inputSource = "passthrough" }
+    },
+    {
+      name        = "AI Agent"
+      type        = "@n8n/n8n-nodes-langchain.agent"
+      typeVersion = 3.1
+      position    = [320, 0]
+      parameters = {
+        promptType = "define"
+        text       = "=From: {{ $json.from }}\nTo: {{ $json.to }}\nDate: {{ $json.date }}\nSubject: {{ $json.subject }}\n\n{{ $json.textPlain || $json.textHtml }}"
+        options = {
+          systemMessage = local.carat_mail_system_message
+        }
+      }
+    },
+    {
+      name        = "Anthropic Chat Model"
+      type        = "@n8n/n8n-nodes-langchain.lmChatAnthropic"
+      typeVersion = 1.6
+      position    = [240, 220]
+      parameters = {
+        model = { __rl = true, mode = "id", value = "claude-opus-5-6" }
+        options = {
+          maxTokensToSample = 16000
+          thinkingMode      = "adaptive"
+          effort            = "medium"
+        }
+      }
+      credentials = { anthropicApi = { id = n8n_credential.anthropic.id, name = n8n_credential.anthropic.name } }
+    },
+    {
+      name        = "Carat"
+      type        = "@n8n/n8n-nodes-langchain.mcpClientTool"
+      typeVersion = 1.4
+      position    = [400, 220]
+      parameters = {
+        endpointUrl     = "https://carat.karlsen.app/mcp"
+        serverTransport = "httpStreamable"
+        authentication  = "bearerAuth"
+        include         = "all"
+      }
+      credentials = { httpBearerAuth = { id = n8n_credential.carat.id, name = n8n_credential.carat.name } }
+    },
+  ])
+
+  connections = jsonencode({
+    "When called by Travel mail in" = { main = [[{ node = "AI Agent", type = "main", index = 0 }]] }
+    "Anthropic Chat Model"          = { ai_languageModel = [[{ node = "AI Agent", type = "ai_languageModel", index = 0 }]] }
+    "Carat"                         = { ai_tool = [[{ node = "AI Agent", type = "ai_tool", index = 0 }]] }
+  })
+
+  settings = jsonencode({ executionOrder = "v1" })
+
+  # Called workflows run in their published version only. It starts nothing by itself.
+  published = true
+}

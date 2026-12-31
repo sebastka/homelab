@@ -29,6 +29,11 @@ terraform {
       # A pre-release matches only an exact constraint.
       version = "0.1.0-rc.3"
     }
+    # carat-mail.tf: the mailbox's folders, read by scripts/imap-folders.sh.
+    external = {
+      source  = "hashicorp/external"
+      version = "~> 2.4"
+    }
   }
 }
 

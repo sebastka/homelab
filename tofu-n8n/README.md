@@ -12,6 +12,8 @@ Not managed here (yet): projects, users, tags and the instance's settings. Workf
 | `vars.tf`           | The state passphrase                                                 |
 | `credentials.tf`    | Credentials, sent write-only                                         |
 | `workflows.tf`      | One `n8n_workflow` per file in `workflows/`                          |
+| `carat-mail.tf`     | Carat from travel mail: the IMAP triggers, and the agent they call   |
+| `scripts/`          | `imap-folders.sh`: the mailbox's folders, for `carat-mail.tf`        |
 | `workflows/`        | The workflows, as n8n's editor exports them (⋯ → Download)           |
 | `outputs.tf`        | Each workflow's n8n id                                               |
 | `secrets.sops.yaml` | Committed, PGP-encrypted: the API keys and the state passphrase      |
@@ -33,10 +35,23 @@ Everything is in **`secrets.sops.yaml`**, committed PGP-encrypted; `.envrc` expo
 | `state_encryption_passphrase` | `TF_VAR_state_encryption_passphrase` |
 | `n8n_api_key`                 | `N8N_API_KEY`                        |
 | `anthropic_api_key`           | `TF_VAR_anthropic_api_key`           |
+| `imap_user`, `imap_password`  | `TF_VAR_imap_user`, `TF_VAR_imap_password` |
+| `carat_api_key`               | `TF_VAR_carat_api_key`               |
 
 The API key is `tofu-n8n` in n8n's **Settings → n8n API**, with the scopes of what this root manages (workflows, credentials, tags). The provider reads it itself, so it reaches neither state nor the plan file. To replace it, create a new key, put it into `secrets.sops.yaml`, then delete the old one.
 
 The Claude API key is `n8n` in the Claude Console, used by the credential `Anthropic`. It is an ephemeral variable sent through `data_wo`: n8n gets it, and neither the plan nor the state holds it. n8n never returns it either, so tofu cannot see it change: after replacing it in `secrets.sops.yaml`, bump `data_wo_version` in `credentials.tf`.
+
+The mailbox (`Domeneshop IMAP`) and carat's key (`Carat MCP`, made in carat's Settings → API keys for MCP, read and write) are sent the same way.
+
+## Carat from travel mail
+
+`carat-mail.tf`, written in HCL rather than exported: each new message in `INBOX/Travels` or any folder below it, and each one in `Sent`, goes to Claude, which updates carat through its MCP server with every tool, updates and deletions included. Two workflows:
+
+- **Travel mail in**: one IMAP trigger per folder, as a trigger watches one folder. The folders are read from the server at each plan (`scripts/imap-folders.sh`, an `external` data source using the IMAP login from `.envrc`), so a new subfolder gets its trigger at the next apply. Each message is taken once, by UID, whether it was read or not, and left as it is. Each folder is one IMAP connection while the workflow is published.
+- **Carat from travel mail**: Claude and carat's tools, called by the first for each message. n8n only runs a called workflow's published version, so it is always published; it listens to nothing itself.
+
+Edits made to either in the editor are overwritten by the next apply.
 
 ## Workflows
 
