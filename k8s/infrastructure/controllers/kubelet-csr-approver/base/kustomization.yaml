@@ -11,7 +11,7 @@ resources:
 helmCharts:
   - name: kubelet-csr-approver
     repo: https://postfinance.github.io/kubelet-csr-approver
-    version: 1.2.16
+    version: 1.3.0
     releaseName: kubelet-csr-approver
     namespace: kubelet-csr-approver
     includeCRDs: true
