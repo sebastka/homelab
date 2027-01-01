@@ -50,6 +50,14 @@ locals {
 
   # Generic on purpose: what carat records, and how, Claude learns from the descriptions of carat's
   # tools, which its MCP server sends.
+  # What Claude Haiku sorts emails by, before the agent (here and in the audit). Generic here: the
+  # specifics are in secrets.sops.yaml (carat_audit_hints), as the classifier has no tools to learn from.
+  carat_classifier = <<-EOT
+    An email the user received or sent (its attachments are not shown: a short email announcing an attached document is judged by what it announces). Relevant: it states something the user's travel tracker would record, as described below. Not relevant: newsletters, offers, surveys, and anything without such a fact. Marketing is never relevant, even when it mentions points, prices or destinations: only an email about the user's own booking, trip, account or purchase can be.
+
+    ${var.carat_audit_hints}
+  EOT
+
   carat_mail_system_message = <<-EOT
     You keep carat, the user's travel tracker, up to date from their emails. Carat's tools, and their descriptions, tell you what it records and how. The email's PDF attachments are given to you as documents: read them too.
 
@@ -107,6 +115,12 @@ resource "n8n_workflow" "carat_mail_in" {
   published = true
 }
 
+variable "carat_audit_hints" {
+  description = "What makes an email relevant to carat, for the classifiers in front of the agents (kept out of the repo)"
+  type        = string
+  sensitive   = true
+}
+
 resource "n8n_workflow" "carat_mail" {
   name = "Carat from travel mail"
 
@@ -160,6 +174,37 @@ resource "n8n_workflow" "carat_mail" {
           return $input.all();
         EOT
       }
+    },
+    {
+      # Claude Haiku sorts the email first, from its text: only those that may concern carat reach the
+      # agent. Attachments are not shown to it, which keeps it cheap (the instructions cover a short
+      # email announcing an attached document).
+      name        = "Relevant?"
+      type        = "@n8n/n8n-nodes-langchain.textClassifier"
+      typeVersion = 1.1
+      position    = [320, 0]
+      parameters = {
+        inputText = "=From: {{ $json.sender }}\nTo: {{ $json.recipient }}\nDate: {{ $json.date }}\nSubject: {{ $json.subject }}\n\n{{ $json.body.slice(0, 4000) }}"
+        categories = {
+          categories = [
+            { category = "relevant", description = local.carat_classifier },
+            { category = "not relevant", description = "Anything else." },
+          ]
+        }
+        # Neither category: to the agent all the same (output "other"), rather than dropped.
+        options = { fallback = "other" }
+      }
+    },
+    {
+      name        = "Claude Haiku"
+      type        = "@n8n/n8n-nodes-langchain.lmChatAnthropic"
+      typeVersion = 1.6
+      position    = [320, 220]
+      parameters = {
+        model   = { __rl = true, mode = "id", value = "claude-haiku-5-5" }
+        options = { maxTokensToSample = 2000, thinkingMode = "adaptive", effort = "medium" }
+      }
+      credentials = { anthropicApi = { id = n8n_credential.anthropic.id, name = n8n_credential.anthropic.name } }
     },
     {
       name        = "AI Agent"
@@ -221,9 +266,16 @@ resource "n8n_workflow" "carat_mail" {
   connections = jsonencode({
     "When called by Travel mail in" = { main = [[{ node = "Email for the agent", type = "main", index = 0 }]] }
     "Email for the agent"           = { main = [[{ node = "PDFs by their name", type = "main", index = 0 }]] }
-    "PDFs by their name"            = { main = [[{ node = "AI Agent", type = "main", index = 0 }]] }
-    "Anthropic Chat Model"          = { ai_languageModel = [[{ node = "AI Agent", type = "ai_languageModel", index = 0 }]] }
-    "Carat"                         = { ai_tool = [[{ node = "AI Agent", type = "ai_tool", index = 0 }]] }
+    "PDFs by their name"            = { main = [[{ node = "Relevant?", type = "main", index = 0 }]] }
+    # Outputs: relevant, not relevant (the end), other (to the agent: better one call too many).
+    "Relevant?" = { main = [
+      [{ node = "AI Agent", type = "main", index = 0 }],
+      [],
+      [{ node = "AI Agent", type = "main", index = 0 }],
+    ] }
+    "Claude Haiku"         = { ai_languageModel = [[{ node = "Relevant?", type = "ai_languageModel", index = 0 }]] }
+    "Anthropic Chat Model" = { ai_languageModel = [[{ node = "AI Agent", type = "ai_languageModel", index = 0 }]] }
+    "Carat"                = { ai_tool = [[{ node = "AI Agent", type = "ai_tool", index = 0 }]] }
   })
 
   settings = jsonencode({ executionOrder = "v1" })

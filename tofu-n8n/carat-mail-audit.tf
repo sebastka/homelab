@@ -17,14 +17,6 @@ locals {
     [for y in range(2020, 2027) : { folder = "Sent", label = tostring(y), since = "${y}-01-01", before = "${y + 1}-01-01" }],
   )
 
-  # Generic here: the specifics are in secrets.sops.yaml (carat_audit_hints), as the classifier has
-  # no tools to learn from.
-  carat_audit_classifier = <<-EOT
-    An email the user received or sent (its attachments are not shown: a short email announcing an attached document is judged by what it announces). Relevant: it states something the user's travel tracker would record, as described below. Not relevant: newsletters, offers, surveys, and anything without such a fact. Marketing is never relevant, even when it mentions points, prices or destinations: only an email about the user's own booking, trip, account or purchase can be.
-
-    ${var.carat_audit_hints}
-  EOT
-
   carat_audit_system_message = <<-EOT
     You check whether carat, the user's travel tracker, agrees with one email. You only read carat: you cannot change it. Carat's tools, and their descriptions, tell you what it records and how. The email's PDF attachments are given to you as documents: read them too.
 
@@ -59,12 +51,6 @@ locals {
     }
   ]
   carat_audit_table = { __rl = true, mode = "id", value = n8n_data_table.carat_audit.id }
-}
-
-variable "carat_audit_hints" {
-  description = "What makes an email relevant to carat, for the audit's classifier (kept out of the repo)"
-  type        = string
-  sensitive   = true
 }
 
 resource "n8n_data_table" "carat_audit" {
@@ -163,7 +149,7 @@ resource "n8n_workflow" "carat_audit" {
           inputText = "=${local.carat_audit_email}\n\n{{ ($json.textPlain || $json.textHtml || '').slice(0, 4000) }}"
           categories = {
             categories = [
-              { category = "relevant", description = local.carat_audit_classifier },
+              { category = "relevant", description = local.carat_classifier },
               { category = "not relevant", description = "Anything else." },
             ]
           }
