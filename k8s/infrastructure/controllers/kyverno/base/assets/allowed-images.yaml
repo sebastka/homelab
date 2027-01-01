@@ -267,6 +267,9 @@
 # applications/utils/element-admin
 - ghcr.io/sebastka/element-admin
 
+# applications/utils/ferrofile
+- ghcr.io/sebastka/ferrofile
+
 # applications/utils/glance
 - docker.io/glanceapp/glance
 

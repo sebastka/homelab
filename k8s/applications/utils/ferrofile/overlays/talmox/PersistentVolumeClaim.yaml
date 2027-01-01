@@ -1,0 +1,15 @@
+# The originals (/data/files) and what is drawn from them (/data/derived). Create the Longhorn volume ferrofile-data-pv (longhorn-encrypted) before the first sync.
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ferrofile-data-pvc
+  namespace: ferrofile
+  labels:
+    app.kubernetes.io/name: ferrofile
+    backup.velero.io/nightly-hetzner: enabled
+spec:
+  accessModes: [ReadWriteOncePod]
+  resources: {requests: {storage: 5Gi}}
+  storageClassName: longhorn-encrypted
+  volumeName: ferrofile-data-pv
