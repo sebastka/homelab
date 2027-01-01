@@ -289,8 +289,9 @@ resource "n8n_workflow" "carat_audit" {
               relevant = true
               # Without thinking, the model often reasons first and gives its verdict on a later line: the
               # first line that is only a verdict word (punctuation and markdown aside), else the first
-              # line starting with one ("UNCLEAR: …"). Neither: INCOMPLETE, to delete and check again.
-              verdict = "={{ (($json.output.match(/^[\\W_]*(OK|MISSING|MISMATCH|UNCLEAR|NOT RELEVANT)[\\W_]*$/m) || $json.output.match(/^[\\W_]*(OK|MISSING|MISMATCH|UNCLEAR|NOT RELEVANT)\\b/m) || [])[1]) || 'INCOMPLETE' }}"
+              # line starting with one and a colon, full stop or dash ("UNCLEAR: …", not "OK, this confirms…").
+              # Neither: INCOMPLETE, to delete and check again.
+              verdict = "={{ (($json.output.match(/^[\\W_]*(OK|MISSING|MISMATCH|UNCLEAR|NOT RELEVANT)[\\W_]*$/m) || $json.output.match(/^[\\W_]*(OK|MISSING|MISMATCH|UNCLEAR|NOT RELEVANT)[*_]*\\s*[:.—–-]/m) || [])[1]) || 'INCOMPLETE' }}"
               details = "={{ $json.output }}"
             })
             matchingColumns       = []
