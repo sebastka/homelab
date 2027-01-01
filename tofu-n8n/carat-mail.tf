@@ -102,8 +102,9 @@ resource "n8n_workflow" "carat_mail_in" {
 
   settings = jsonencode({ executionOrder = "v1" })
 
-  # Off until a manual run has been checked; then true, and the triggers start watching.
-  published = false
+  # The triggers watch their folders while published. At first publication, each takes the mail that
+  # arrived that day (n8n's time zone), then every message after the last one it saw.
+  published = true
 }
 
 resource "n8n_workflow" "carat_mail" {
