@@ -99,8 +99,8 @@ authentication_backend:
 access_control:
   default_policy: deny
   rules:
-    # Guests (LLDAP group guests, e.g. a friend) get the clients that let them in (the texel
-    # policy, identity_providers below) and nothing behind forward auth. First: the first matching rule wins.
+    # Guests (LLDAP group guests, e.g. a friend) get the clients that let them in (the anthropic
+    # and texel policies, identity_providers below) and nothing behind forward auth. First: the first matching rule wins.
     - domain_regex: '^.*\.karlsen\.(fr|app)$'
       subject: 'group:guests'
       policy: deny
@@ -188,7 +188,7 @@ identity_providers:
       anthropic:
         default_policy: deny
         rules:
-          - {policy: two_factor, subject: ['user:sebastian', 'user:stein']}
+          - {policy: two_factor, subject: ['user:sebastian', 'user:stein', 'user:alex.h']}
       # coder: shells in the cluster and AI agents (applications/dev/coder): sebastian, and the LLDAP group family, who use
       # the same templates. Every workspace's Claude Code runs on sebastian's subscription (the claude-code Secret), family
       # members' too, by choice.
