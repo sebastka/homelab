@@ -36,7 +36,7 @@ spec:
       containers:
         - name: ferrofile
           # Dockerfile: https://github.com/sebastka/ferrofile/blob/master/Dockerfile
-          image: ghcr.io/sebastka/ferrofile:20270102-093413@sha256:33edb6216f0717b69ccd9c55f3a31af374d799ff33dbfa1925f8b05e8905cbc4
+          image: ghcr.io/sebastka/ferrofile:20270102-101800@sha256:05f0a2c388e7366778f8c34c27737bc43ff379b5994be60c7bf254b25d793d86
           args: [run]  # The web server and the workers in one process
           securityContext:
             allowPrivilegeEscalation: false
