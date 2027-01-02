@@ -230,6 +230,13 @@
       "automerge": false
     },
     {
+      "description": "Images tagged with their date have the year as major: the first build of a year is no breaking change, so automerge it too. Kept after the majors rule, which it overrides",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/sebastka/caratv2", "ghcr.io/sebastka/ferrofile", "ghcr.io/sebastka/nix-actions-runner"],
+      "matchUpdateTypes": ["major"],
+      "automerge": true
+    },
+    {
       "description": "Grafana dashboard revisions are plain integers, so every new one counts as a major; automerge them anyway. Kept after the majors rule, which it overrides",
       "matchDatasources": ["custom.grafana-dashboards"],
       "automerge": true

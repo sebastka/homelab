@@ -91,6 +91,9 @@ jobs:
     needs: collect
     if: needs.collect.outputs.images != '' && needs.collect.outputs.images != '[]'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read  # private images on ghcr.io (caratv2)
     strategy:
       fail-fast: false  # report every offending image, not just the first
       matrix:
@@ -118,6 +121,14 @@ jobs:
         run: |
           echo "$DOCKERHUB_TOKEN" | docker login docker.io -u "$DOCKERHUB_USERNAME" --password-stdin
           echo "$DOCKERHUB_TOKEN" | docker login dhi.io -u "$DOCKERHUB_USERNAME" --password-stdin
+
+      # Private packages refuse anonymous pulls. Each one must also give this repository read access:
+      # the package's settings, Manage Actions access.
+      - name: Log in to GHCR
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
 
       # Reporting only: this job is deliberately outside `CI gate`'s `needs`, so a
       # finding surfaces in the run log without blocking the merge. These images are
