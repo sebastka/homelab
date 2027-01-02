@@ -203,9 +203,6 @@
 - ghcr.io/coder/coder
 - docker.io/codercom/enterprise-base
 
-# applications/dev/debian-debug
-- ghcr.io/sebastka/debian-debug
-
 # applications/dev/forgejo
 - code.forgejo.org/forgejo/forgejo
 
